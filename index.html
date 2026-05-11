@@ -1,0 +1,3204 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>math.ai - Yapay Zeka ile Matematik</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Fredoka+One&display=swap');
+
+  :root {
+    --primary: #6C63FF;
+    --primary-light: #A8A4FF;
+    --primary-dark: #4A43C8;
+    --secondary: #FF6B9D;
+    --accent: #FFD93D;
+    --accent2: #4ECDC4;
+    --accent3: #FF8B6A;
+    --green: #6BCB77;
+    --bg: #F0EEFF;
+    --bg2: #FFFFFF;
+    --card: #FFFFFF;
+    --text: #2D2D4E;
+    --text2: #6B6B9B;
+    --border: #E0DBFF;
+    --shadow: 0 8px 32px rgba(108,99,255,0.12);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== SCREENS ===== */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== SPLASH ===== */
+  #splash {
+    background: linear-gradient(135deg, #6C63FF 0%, #A855F7 50%, #FF6B9D 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  #splash::before {
+    content: '';
+    position: absolute;
+    width: 500px; height: 500px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    top: -200px; right: -200px;
+  }
+  #splash::after {
+    content: '';
+    position: absolute;
+    width: 300px; height: 300px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+    bottom: -100px; left: -100px;
+  }
+  .splash-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 72px;
+    color: #fff;
+    letter-spacing: -2px;
+    line-height: 1;
+    position: relative;
+    z-index: 1;
+  }
+  .splash-logo span { color: var(--accent); }
+  .splash-tagline {
+    font-size: 18px;
+    color: rgba(255,255,255,0.85);
+    margin: 12px 0 40px;
+    font-weight: 600;
+    position: relative;
+    z-index: 1;
+  }
+  .splash-btn {
+    background: #fff;
+    color: var(--primary);
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  }
+  .splash-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+  .floating-nums {
+    position: absolute;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .fn {
+    position: absolute;
+    font-family: 'Fredoka One', cursive;
+    font-size: 28px;
+    color: rgba(255,255,255,0.15);
+    animation: floatNum 6s infinite ease-in-out;
+  }
+  @keyframes floatNum {
+    0%,100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-20px) rotate(10deg); }
+  }
+
+  /* ===== LOGIN / PROFILE ===== */
+  #login-screen {
+    background: var(--bg);
+    padding: 40px 20px;
+    align-items: center;
+  }
+  .login-header {
+    text-align: center;
+    margin-bottom: 32px;
+  }
+  .login-logo {
+    font-family: 'Fredoka One', cursive;
+    font-size: 40px;
+    color: var(--primary);
+  }
+  .login-logo span { color: var(--secondary); }
+  .login-sub { color: var(--text2); font-size: 15px; margin-top: 4px; }
+
+  .name-input-wrapper {
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 28px;
+  }
+  .name-input-wrapper label {
+    display: block;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--text);
+  }
+  .name-input-wrapper input {
+    width: 100%;
+    padding: 14px 20px;
+    border-radius: 50px;
+    border: 2px solid var(--border);
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    outline: none;
+    transition: border-color 0.2s;
+    color: var(--text);
+    background: #fff;
+  }
+  .name-input-wrapper input:focus { border-color: var(--primary); }
+
+  .avatar-section {
+    width: 100%;
+    max-width: 600px;
+    text-align: center;
+  }
+  .avatar-section h3 {
+    font-weight: 800;
+    font-size: 18px;
+    margin-bottom: 16px;
+    color: var(--text);
+  }
+  .avatar-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .avatar-opt {
+    background: #fff;
+    border: 3px solid transparent;
+    border-radius: 16px;
+    padding: 12px 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .avatar-opt:hover { border-color: var(--primary-light); transform: scale(1.05); }
+  .avatar-opt.selected { border-color: var(--primary); background: var(--bg); box-shadow: 0 4px 16px rgba(108,99,255,0.3); }
+  .avatar-icon { font-size: 40px; display: block; margin-bottom: 4px; }
+  .avatar-name { font-size: 11px; font-weight: 700; color: var(--text2); }
+
+  .start-btn {
+    background: linear-gradient(135deg, var(--primary), var(--secondary));
+    color: #fff;
+    border: none;
+    padding: 16px 60px;
+    border-radius: 50px;
+    font-size: 18px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 8px 24px rgba(108,99,255,0.35);
+  }
+  .start-btn:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(108,99,255,0.45); }
+
+  /* ===== MAIN APP ===== */
+  #app-screen { background: var(--bg); }
+
+  .top-bar {
+    background: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 16px rgba(108,99,255,0.08);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .top-logo { font-family: 'Fredoka One', cursive; font-size: 28px; color: var(--primary); }
+  .top-logo span { color: var(--secondary); }
+  .top-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .top-user-icon { font-size: 28px; }
+  .top-user-name { font-weight: 800; font-size: 14px; color: var(--text); }
+  .top-xp { font-size: 12px; color: var(--text2); }
+  .top-badge-btn {
+    background: var(--accent);
+    border: none;
+    border-radius: 12px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    color: #4A3800;
+  }
+
+  /* ===== MAIN MENU ===== */
+  .main-content { padding: 24px 16px; flex: 1; }
+  .menu-hero {
+    background: linear-gradient(135deg, var(--primary), #A855F7);
+    border-radius: 24px;
+    padding: 24px;
+    color: #fff;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .menu-hero-text h2 { font-size: 22px; font-weight: 900; }
+  .menu-hero-text p { font-size: 14px; opacity: 0.85; margin-top: 4px; }
+  .hero-user-icon { font-size: 60px; }
+  .xp-bar {
+    background: rgba(255,255,255,0.3);
+    border-radius: 10px;
+    height: 8px;
+    margin-top: 10px;
+    overflow: hidden;
+  }
+  .xp-fill {
+    height: 100%;
+    background: var(--accent);
+    border-radius: 10px;
+    transition: width 0.8s ease;
+  }
+  .xp-label { font-size: 12px; opacity: 0.85; margin-top: 4px; }
+
+  .section-title {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--text);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .menu-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .menu-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    position: relative;
+    overflow: hidden;
+    border: 2px solid transparent;
+  }
+  .menu-card:hover { transform: translateY(-3px); border-color: var(--primary-light); }
+  .menu-card .card-icon { font-size: 36px; }
+  .menu-card .card-title { font-size: 15px; font-weight: 800; color: var(--text); }
+  .menu-card .card-desc { font-size: 12px; color: var(--text2); font-weight: 600; }
+  .menu-card .card-tag {
+    position: absolute;
+    top: 10px; right: 10px;
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+  .menu-card.featured { background: linear-gradient(135deg, var(--primary), #A855F7); }
+  .menu-card.featured .card-title,
+  .menu-card.featured .card-desc { color: #fff; }
+  .menu-card.featured .card-tag { background: rgba(255,255,255,0.2); color: #fff; }
+
+  /* ===== KANKA AI ===== */
+  #kanka-screen { background: #F8F7FF; }
+  .kanka-header {
+    background: linear-gradient(135deg, #6C63FF, #A855F7);
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    color: #fff;
+  }
+  .kanka-back {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 12px;
+    padding: 8px 12px;
+    color: #fff;
+    cursor: pointer;
+    font-size: 18px;
+    font-family: 'Nunito', sans-serif;
+  }
+  .kanka-avatar { font-size: 50px; }
+  .kanka-name { font-family: 'Fredoka One', cursive; font-size: 22px; }
+  .kanka-status { font-size: 13px; opacity: 0.85; }
+  .kanka-indicator {
+    width: 10px; height: 10px;
+    background: var(--green);
+    border-radius: 50%;
+    display: inline-block;
+    margin-right: 6px;
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:0.4;} }
+
+  .chat-area {
+    flex: 1;
+    padding: 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .chat-bubble {
+    max-width: 80%;
+    padding: 14px 18px;
+    border-radius: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    font-weight: 600;
+  }
+  .chat-bubble.kanka {
+    background: #fff;
+    color: var(--text);
+    border-bottom-left-radius: 4px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.1);
+    align-self: flex-start;
+  }
+  .chat-bubble.user {
+    background: linear-gradient(135deg, var(--primary), #A855F7);
+    color: #fff;
+    border-bottom-right-radius: 4px;
+    align-self: flex-end;
+  }
+  .chat-bubble.kanka .bubble-name {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--primary);
+    margin-bottom: 4px;
+  }
+  .quick-btns {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+  }
+  .quick-btn {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    font-weight: 700;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    color: var(--primary);
+    transition: all 0.2s;
+  }
+  .quick-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .chat-input-area {
+    padding: 12px 16px;
+    background: #fff;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    box-shadow: 0 -4px 20px rgba(108,99,255,0.08);
+  }
+  .chat-input {
+    flex: 1;
+    border: 2px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    outline: none;
+    resize: none;
+    min-height: 44px;
+    max-height: 120px;
+    color: var(--text);
+    background: var(--bg);
+  }
+  .chat-input:focus { border-color: var(--primary); }
+  .chat-send {
+    background: linear-gradient(135deg, var(--primary), #A855F7);
+    border: none;
+    border-radius: 14px;
+    padding: 12px 16px;
+    color: #fff;
+    font-size: 18px;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .chat-send:hover { transform: scale(1.05); }
+  .typing-indicator {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    padding: 12px 18px;
+    background: #fff;
+    border-radius: 20px;
+    border-bottom-left-radius: 4px;
+    width: fit-content;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.1);
+  }
+  .typing-dot {
+    width: 8px; height: 8px;
+    background: var(--primary);
+    border-radius: 50%;
+    animation: typingDot 1.4s infinite;
+  }
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typingDot { 0%,60%,100%{transform:translateY(0);} 30%{transform:translateY(-8px);} }
+
+  /* ===== TOPICS ===== */
+  #topics-screen { background: var(--bg); }
+  .screen-header {
+    background: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+  }
+  .back-btn {
+    background: var(--bg);
+    border: none;
+    border-radius: 12px;
+    padding: 8px 14px;
+    font-size: 18px;
+    cursor: pointer;
+    color: var(--primary);
+    font-family: 'Nunito', sans-serif;
+    font-weight: 800;
+  }
+  .screen-title { font-size: 20px; font-weight: 900; color: var(--text); }
+
+  .topics-list { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+  .topic-card {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    transition: all 0.2s;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+    border: 2px solid transparent;
+  }
+  .topic-card:hover { border-color: var(--primary-light); transform: translateX(4px); }
+  .topic-icon { font-size: 32px; }
+  .topic-info { flex: 1; }
+  .topic-name { font-weight: 800; font-size: 15px; color: var(--text); }
+  .topic-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+  .topic-progress {
+    background: var(--bg);
+    border-radius: 8px;
+    height: 6px;
+    margin-top: 8px;
+    overflow: hidden;
+    width: 100%;
+  }
+  .topic-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--accent2));
+    border-radius: 8px;
+  }
+  .topic-arrow { color: var(--text2); font-size: 18px; }
+
+  /* ===== TEST ===== */
+  #test-screen { background: var(--bg); }
+  #test-setup-screen { background: var(--bg); }
+
+  .test-setup-content { padding: 20px; }
+  .setup-section {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.06);
+  }
+  .setup-section h3 { font-weight: 800; font-size: 15px; margin-bottom: 14px; color: var(--text); }
+
+  .option-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .chip {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 2px solid var(--border);
+    background: #fff;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text);
+  }
+  .chip:hover { border-color: var(--primary-light); }
+  .chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .chip.danger { border-color: #FF8B6A; }
+  .chip.danger.selected { background: #FF8B6A; border-color: #FF8B6A; }
+  .chip.mathai { border-color: #A855F7; }
+  .chip.mathai.selected { background: linear-gradient(135deg, #6C63FF, #A855F7); border-color: #A855F7; }
+
+  /* ===== QUESTION ===== */
+  .q-header {
+    background: #fff;
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+  }
+  .q-timer {
+    background: var(--bg);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-weight: 800;
+    color: var(--primary);
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+  }
+  .q-timer.warning { color: #FF6B6B; background: #FFF0F0; }
+  .q-counter { font-size: 13px; font-weight: 700; color: var(--text2); }
+  .q-progress {
+    height: 6px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .q-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    transition: width 0.4s ease;
+  }
+
+  .question-body { padding: 20px; flex: 1; overflow-y: auto; }
+  .q-topic-tag {
+    background: var(--bg);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    display: inline-block;
+    margin-bottom: 12px;
+  }
+  .q-text {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+  .q-visual {
+    background: linear-gradient(135deg, #F8F7FF, #F0EEFF);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+    text-align: center;
+    border: 2px solid var(--border);
+  }
+  .q-visual canvas { max-width: 100%; }
+
+  .choices { display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px; }
+  .choice {
+    background: #fff;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    padding: 14px 18px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    transition: all 0.2s;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .choice:hover { border-color: var(--primary); background: #F8F7FF; }
+  .choice.selected { border-color: var(--primary); background: #EEF; }
+  .choice.correct { border-color: var(--green); background: #F0FFF4; color: #155724; }
+  .choice.wrong { border-color: #FF6B6B; background: #FFF5F5; color: #721c24; }
+  .choice-letter {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: var(--primary);
+    flex-shrink: 0;
+  }
+  .choice.correct .choice-letter { background: var(--green); color: #fff; }
+  .choice.wrong .choice-letter { background: #FF6B6B; color: #fff; }
+
+  .open-input-wrapper {
+    margin-bottom: 20px;
+  }
+  .open-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2.5px solid var(--border);
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    outline: none;
+    color: var(--text);
+    background: #fff;
+    transition: border-color 0.2s;
+  }
+  .open-input:focus { border-color: var(--primary); }
+
+  .check-btn {
+    background: linear-gradient(135deg, var(--primary), #A855F7);
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(108,99,255,0.3);
+  }
+  .check-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(108,99,255,0.4); }
+  .check-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Solution panel */
+  .solution-panel {
+    display: none;
+    background: #fff;
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 14px;
+    border: 2px solid var(--border);
+  }
+  .solution-panel.show { display: block; }
+  .solution-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+    font-size: 15px;
+    margin-bottom: 12px;
+    color: var(--text);
+  }
+  .solution-step {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 12px;
+    align-items: flex-start;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    background: var(--primary);
+    color: #fff;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-text { font-size: 14px; color: var(--text); line-height: 1.6; font-weight: 600; }
+  .step-result {
+    background: #F0FFF4;
+    border-left: 4px solid var(--green);
+    padding: 10px 14px;
+    border-radius: 0 8px 8px 0;
+    font-weight: 800;
+    color: #155724;
+    font-size: 15px;
+    margin-top: 8px;
+  }
+
+  /* Feedback btn */
+  .feedback-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 8px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text2);
+    margin-top: 12px;
+  }
+  .feedback-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* ===== RESULT SCREEN ===== */
+  #result-screen {
+    background: var(--bg);
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    text-align: center;
+  }
+  .result-card {
+    background: #fff;
+    border-radius: 28px;
+    padding: 32px 24px;
+    max-width: 400px;
+    width: 100%;
+    box-shadow: 0 12px 48px rgba(108,99,255,0.15);
+  }
+  .result-emoji { font-size: 72px; margin-bottom: 12px; }
+  .result-title { font-size: 26px; font-weight: 900; color: var(--text); margin-bottom: 8px; }
+  .result-sub { font-size: 15px; color: var(--text2); margin-bottom: 20px; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .stat-num { font-size: 26px; font-weight: 900; color: var(--primary); }
+  .stat-label { font-size: 11px; font-weight: 700; color: var(--text2); margin-top: 2px; }
+  .stat-box.green .stat-num { color: var(--green); }
+  .stat-box.red .stat-num { color: #FF6B6B; }
+
+  /* ===== BADGES ===== */
+  #badges-screen { background: var(--bg); }
+  .badges-grid {
+    padding: 16px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+  .badge-item {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 8px;
+    text-align: center;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .badge-item:hover { border-color: var(--accent); transform: scale(1.05); }
+  .badge-item.locked { opacity: 0.4; filter: grayscale(1); }
+  .badge-item.earned { border-color: var(--accent); }
+  .badge-icon-wrap {
+    width: 56px; height: 56px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 28px;
+    background: var(--bg);
+  }
+  .badge-item.earned .badge-icon-wrap {
+    background: linear-gradient(135deg, var(--accent), #FFB347);
+    box-shadow: 0 4px 16px rgba(255,217,61,0.4);
+  }
+  .badge-name { font-size: 11px; font-weight: 800; color: var(--text); }
+  .badge-count {
+    font-size: 10px;
+    color: var(--text2);
+    margin-top: 2px;
+  }
+
+  .master-banner {
+    background: linear-gradient(135deg, #FFD93D, #FFB347);
+    border-radius: 20px;
+    padding: 20px;
+    margin: 16px;
+    text-align: center;
+    display: none;
+  }
+  .master-banner.show { display: block; }
+  .master-banner h2 { font-size: 20px; font-weight: 900; color: #4A3800; }
+  .master-banner p { font-size: 14px; color: #6B5200; margin-top: 4px; }
+
+  /* ===== EXAM PREP ===== */
+  #exam-prep-screen { background: var(--bg); }
+  .exam-prep-content { padding: 20px; }
+  .prep-step {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px;
+    margin-bottom: 16px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.06);
+  }
+  .prep-step h3 { font-weight: 900; font-size: 16px; margin-bottom: 4px; color: var(--text); }
+  .prep-step p { font-size: 13px; color: var(--text2); margin-bottom: 14px; }
+  .range-wrap { display: flex; align-items: center; gap: 12px; }
+  .days-input {
+    flex: 1;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    outline: none;
+    background: #fff;
+  }
+  .days-input:focus { border-color: var(--primary); }
+  .target-select {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .target-opt {
+    padding: 10px 16px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--text);
+    transition: all 0.2s;
+    background: #fff;
+  }
+  .target-opt.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .plan-result {
+    background: linear-gradient(135deg, #F8F7FF, #EEF0FF);
+    border-radius: 16px;
+    padding: 18px;
+    margin-top: 16px;
+    border: 2px solid var(--border);
+  }
+  .plan-day {
+    display: flex;
+    gap: 14px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+  .plan-day:last-child { border-bottom: none; }
+  .plan-day-num {
+    background: var(--primary);
+    color: #fff;
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .plan-day-content { font-size: 13px; color: var(--text); font-weight: 600; line-height: 1.6; }
+
+  /* ===== LESSON ===== */
+  #lesson-screen { background: var(--bg); }
+  .lesson-content { padding: 20px; flex: 1; overflow-y: auto; }
+  .lesson-bubble {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.06);
+    animation: slideIn 0.3s ease;
+  }
+  @keyframes slideIn { from{opacity:0;transform:translateY(10px);} to{opacity:1;transform:none;} }
+  .lesson-bubble.kanka-explain {
+    border-left: 4px solid var(--primary);
+  }
+  .lesson-bubble h4 {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--primary);
+    margin-bottom: 8px;
+  }
+  .lesson-bubble p { font-size: 14px; color: var(--text); line-height: 1.7; font-weight: 600; }
+  .lesson-bubble .example-box {
+    background: var(--bg);
+    border-radius: 12px;
+    padding: 14px;
+    margin-top: 10px;
+    border-left: 4px solid var(--accent);
+  }
+  .lesson-bubble .example-box p { font-size: 14px; color: var(--text); }
+  .lesson-bubble .example-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .understood-btn {
+    background: linear-gradient(135deg, var(--green), var(--accent2));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    padding: 14px 28px;
+    font-size: 16px;
+    font-weight: 800;
+    font-family: 'Nunito', sans-serif;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 8px;
+    transition: all 0.2s;
+  }
+  .understood-btn:hover { transform: translateY(-2px); }
+  .unclear-input {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    outline: none;
+    margin-top: 8px;
+    color: var(--text);
+    background: #fff;
+  }
+  .unclear-input:focus { border-color: var(--primary); }
+
+  /* ===== GAMES ===== */
+  #games-screen { background: var(--bg); }
+  .games-grid { padding: 16px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .game-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 18px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.08);
+    text-align: center;
+    border: 2px solid transparent;
+  }
+  .game-card:hover { transform: translateY(-4px); border-color: var(--primary-light); }
+  .game-icon { font-size: 40px; margin-bottom: 8px; }
+  .game-name { font-weight: 800; font-size: 14px; color: var(--text); }
+  .game-topic { font-size: 11px; color: var(--text2); margin-top: 2px; }
+
+  /* ===== GAME PLAY ===== */
+  #game-play-screen { background: var(--bg); }
+  #game-canvas-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  #game-canvas {
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    max-width: 100%;
+    background: #fff;
+  }
+  .game-score-bar {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 20px;
+    background: #fff;
+    font-weight: 800;
+    color: var(--text);
+    font-size: 15px;
+  }
+
+  /* ===== FLASH CARDS ===== */
+  #flashcard-screen { background: var(--bg); }
+  .flashcard-wrapper {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .flashcard {
+    width: 100%;
+    max-width: 400px;
+    height: 260px;
+    background: linear-gradient(135deg, var(--primary), #A855F7);
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    font-weight: 800;
+    color: #fff;
+    text-align: center;
+    padding: 24px;
+    line-height: 1.5;
+    box-shadow: 0 12px 40px rgba(108,99,255,0.35);
+    cursor: pointer;
+    transition: transform 0.3s;
+    position: relative;
+  }
+  .flashcard:hover { transform: scale(1.02); }
+  .flashcard .fc-hint { font-size: 12px; opacity: 0.7; position: absolute; bottom: 16px; }
+  .mic-btn {
+    margin-top: 20px;
+    background: linear-gradient(135deg, var(--secondary), #FF8B6A);
+    color: #fff;
+    border: none;
+    border-radius: 50%;
+    width: 72px; height: 72px;
+    font-size: 28px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 20px rgba(255,107,157,0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .mic-btn:hover { transform: scale(1.1); }
+  .mic-btn.listening {
+    animation: micPulse 1s infinite;
+    background: linear-gradient(135deg, #FF6B6B, #FF4444);
+  }
+  @keyframes micPulse { 0%,100%{box-shadow:0 6px 20px rgba(255,80,80,0.4);} 50%{box-shadow:0 6px 40px rgba(255,80,80,0.7);} }
+  .fc-result {
+    background: #fff;
+    border-radius: 16px;
+    padding: 14px 20px;
+    margin-top: 16px;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+    text-align: center;
+    min-height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-width: 400px;
+    width: 100%;
+  }
+  .fc-nav {
+    display: flex;
+    gap: 12px;
+    margin-top: 16px;
+    max-width: 400px;
+    width: 100%;
+  }
+  .fc-nav button {
+    flex: 1;
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--primary);
+    transition: all 0.2s;
+  }
+  .fc-nav button:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* ===== FEEDBACK ===== */
+  #feedback-screen { background: var(--bg); }
+  .feedback-content { padding: 20px; }
+  .fb-section {
+    background: #fff;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 2px 12px rgba(108,99,255,0.06);
+  }
+  .fb-section h3 { font-weight: 800; font-size: 15px; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+  .fb-topic-list { display: flex; flex-direction: column; gap: 8px; }
+  .fb-topic-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--bg);
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--text);
+  }
+  .fb-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .fb-dot.good { background: var(--green); }
+  .fb-dot.hard { background: #FF8B6A; }
+  .fb-dot.study { background: var(--accent); }
+
+  .stats-bar-wrap {
+    margin-bottom: 12px;
+  }
+  .stats-bar-label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; margin-bottom: 4px; color: var(--text); }
+  .stats-bar { background: var(--bg); border-radius: 8px; height: 10px; overflow: hidden; }
+  .stats-bar-fill { height: 100%; border-radius: 8px; transition: width 1s ease; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.9);} to{opacity:1;transform:none;} }
+  .modal h3 { font-size: 20px; font-weight: 900; margin-bottom: 8px; color: var(--text); }
+  .modal p { font-size: 14px; color: var(--text2); margin-bottom: 16px; line-height: 1.6; font-weight: 600; }
+  .modal-btns { display: flex; gap: 10px; }
+  .modal-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 2px solid var(--border);
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    color: var(--text);
+    background: #fff;
+  }
+  .modal-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 80px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    background: #2D2D4E;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 14px;
+    z-index: 2000;
+    transition: transform 0.3s ease;
+    white-space: nowrap;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* ===== NAV BAR ===== */
+  .bottom-nav {
+    background: #fff;
+    border-top: 2px solid var(--border);
+    display: flex;
+    padding: 8px 0 12px;
+    position: sticky;
+    bottom: 0;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--text2);
+  }
+  .nav-item .nav-icon { font-size: 22px; }
+  .nav-item.active { color: var(--primary); }
+  .nav-item.active .nav-icon { transform: scale(1.15); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+  /* Loading spinner */
+  .spinner {
+    width: 20px; height: 20px;
+    border: 3px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    display: inline-block;
+  }
+  @keyframes spin { to{transform:rotate(360deg);} }
+
+  /* Konfetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px; height: 10px;
+    border-radius: 2px;
+    pointer-events: none;
+    z-index: 9999;
+    animation: confettiFall 1.5s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash" class="screen active">
+  <div class="floating-nums">
+    <span class="fn" style="top:10%;left:5%;animation-delay:0s">π</span>
+    <span class="fn" style="top:20%;right:8%;animation-delay:1s">∑</span>
+    <span class="fn" style="top:65%;left:3%;animation-delay:2s">÷</span>
+    <span class="fn" style="top:75%;right:5%;animation-delay:0.5s">√</span>
+    <span class="fn" style="top:40%;left:8%;animation-delay:1.5s">×</span>
+    <span class="fn" style="top:85%;left:40%;animation-delay:0.8s">∞</span>
+    <span class="fn" style="top:5%;left:50%;animation-delay:2.2s">%</span>
+  </div>
+  <div class="splash-logo">math<span>.ai</span></div>
+  <p class="splash-tagline">6. Sınıf Matematik — Yapay Zeka ile Eğlen! 🚀</p>
+  <button class="splash-btn" onclick="showScreen('login-screen')">Hadi Başlayalım!</button>
+</div>
+
+<!-- LOGIN -->
+<div id="login-screen" class="screen">
+  <div class="login-header">
+    <div class="login-logo">math<span>.ai</span></div>
+    <p class="login-sub">Profilini oluştur ve maceraya başla!</p>
+  </div>
+
+  <div class="name-input-wrapper">
+    <label>Adın ne? 👤</label>
+    <input type="text" id="user-name-input" placeholder="İsminizi yazın..." maxlength="20" />
+  </div>
+
+  <div class="avatar-section">
+    <h3>Karakterini seç!</h3>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <button class="start-btn" onclick="startApp()">Oyuna Giriş Yap! 🎮</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app-screen" class="screen">
+  <div class="top-bar">
+    <div class="top-logo">math<span>.ai</span></div>
+    <div class="top-user">
+      <span class="top-user-icon" id="top-icon">🦸</span>
+      <div>
+        <div class="top-user-name" id="top-name">Kahraman</div>
+        <div class="top-xp" id="top-xp">XP: 0 | 🏅 0 Rozet</div>
+      </div>
+    </div>
+    <button class="top-badge-btn" onclick="showScreen('badges-screen')">🏅 Rozetler</button>
+  </div>
+
+  <div class="main-content" id="main-content">
+    <!-- Hero -->
+    <div class="menu-hero">
+      <div class="hero-user-icon" id="hero-icon">🦸</div>
+      <div class="menu-hero-text">
+        <h2 id="hero-greeting">Merhaba!</h2>
+        <p>Bugün de matematikte süper olacaksın!</p>
+        <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+        <div class="xp-label" id="xp-label">0 / 100 XP</div>
+      </div>
+    </div>
+
+    <!-- Menu -->
+    <div class="section-title">📚 Ne yapmak istersin?</div>
+    <div class="menu-grid">
+      <div class="menu-card featured" onclick="showScreen('kanka-screen');initKanka()">
+        <span class="card-icon">🤖</span>
+        <div class="card-title">Kanka AI</div>
+        <div class="card-desc">Yapay zeka arkadaşın</div>
+        <span class="card-tag">⭐ Yeni</span>
+      </div>
+      <div class="menu-card" onclick="showScreen('topics-screen');loadTopics('test')">
+        <span class="card-icon">📝</span>
+        <div class="card-title">Test Çöz</div>
+        <div class="card-desc">Konu seçip soru çöz</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('topics-screen');loadTopics('lesson')">
+        <span class="card-icon">📖</span>
+        <div class="card-title">Konu Anlatımı</div>
+        <div class="card-desc">Kanka sana anlatsın</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('topics-screen');loadTopics('flashcard')">
+        <span class="card-icon">🃏</span>
+        <div class="card-title">Flash Kartlar</div>
+        <div class="card-desc">Sesli pratik yap</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('games-screen');loadGames()">
+        <span class="card-icon">🎮</span>
+        <div class="card-title">Oyunlar</div>
+        <div class="card-desc">Eğlenerek öğren</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('exam-prep-screen');initExamPrep()">
+        <span class="card-icon">🎯</span>
+        <div class="card-title">Sınava Hazırlık</div>
+        <div class="card-desc">Özel plan oluştur</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('badges-screen');loadBadges()">
+        <span class="card-icon">🏅</span>
+        <div class="card-title">Rozetlerim</div>
+        <div class="card-desc">Kazanımlarını gör</div>
+      </div>
+      <div class="menu-card" onclick="showScreen('feedback-screen');loadFeedback()">
+        <span class="card-icon">📊</span>
+        <div class="card-title">Geri Bildirim</div>
+        <div class="card-desc">Gelişimini takip et</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- KANKA AI -->
+<div id="kanka-screen" class="screen">
+  <div class="kanka-header">
+    <button class="kanka-back" onclick="showScreen('app-screen')">← Geri</button>
+    <div class="kanka-avatar">🤖</div>
+    <div>
+      <div class="kanka-name">Kanka AI</div>
+      <div class="kanka-status"><span class="kanka-indicator"></span>Çevrimiçi</div>
+    </div>
+  </div>
+
+  <div class="chat-area" id="chat-area">
+    <div class="typing-indicator" id="typing-indicator">
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+      <div class="typing-dot"></div>
+    </div>
+  </div>
+
+  <div class="quick-btns" id="quick-btns">
+    <button class="quick-btn" onclick="sendQuick('Bana soru sor 🎯')">Bana soru sor 🎯</button>
+    <button class="quick-btn" onclick="sendQuick('Kesirler konusunu anlat')">Konu anlat 📖</button>
+    <button class="quick-btn" onclick="sendQuick('Bana test yap')">Test yap 📝</button>
+    <button class="quick-btn" onclick="sendQuick('Motive et beni! 💪')">Motive et 💪</button>
+    <button class="quick-btn" onclick="sendQuick('Hangi konularda zayıfım?')">Zayıf konularım 📊</button>
+  </div>
+
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chat-input" placeholder="Kanka'ya bir şey sor..." rows="1"></textarea>
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- TOPICS -->
+<div id="topics-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" id="topics-back" onclick="showScreen('app-screen')">←</button>
+    <div class="screen-title" id="topics-title">Konu Seç</div>
+  </div>
+  <div class="topics-list" id="topics-list"></div>
+</div>
+
+<!-- TEST SETUP -->
+<div id="test-setup-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('topics-screen')">←</button>
+    <div class="screen-title" id="test-setup-title">Test Ayarları</div>
+  </div>
+  <div class="test-setup-content">
+    <div class="setup-section">
+      <h3>📊 Soru Sayısı</h3>
+      <div class="option-chips" id="q-count-chips">
+        <div class="chip selected" onclick="selectChip(this,'qCount',5)">5 Soru</div>
+        <div class="chip" onclick="selectChip(this,'qCount',10)">10 Soru</div>
+        <div class="chip" onclick="selectChip(this,'qCount',15)">15 Soru</div>
+        <div class="chip" onclick="selectChip(this,'qCount',20)">20 Soru</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>📝 Soru Tipi</h3>
+      <div class="option-chips" id="q-type-chips">
+        <div class="chip selected" onclick="selectChip(this,'qType','mixed')">Karışık</div>
+        <div class="chip" onclick="selectChip(this,'qType','mc')">Çoktan Seçmeli</div>
+        <div class="chip" onclick="selectChip(this,'qType','open')">Açık Uçlu</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>⚡ Zorluk</h3>
+      <div class="option-chips" id="q-diff-chips">
+        <div class="chip selected" onclick="selectChip(this,'qDiff','easy')">Kolay 😊</div>
+        <div class="chip" onclick="selectChip(this,'qDiff','medium')">Orta 🤔</div>
+        <div class="chip" onclick="selectChip(this,'qDiff','hard')">Zor 😤</div>
+        <div class="chip mathai" onclick="selectChip(this,'qDiff','mathai')">math.ai 🤖</div>
+      </div>
+    </div>
+    <div class="setup-section">
+      <h3>⏱️ Süre</h3>
+      <div class="option-chips" id="q-time-chips">
+        <div class="chip" onclick="selectChip(this,'qTime',0)">Süresiz</div>
+        <div class="chip selected" onclick="selectChip(this,'qTime',30)">30 sn/soru</div>
+        <div class="chip" onclick="selectChip(this,'qTime',60)">60 sn/soru</div>
+        <div class="chip danger" onclick="selectChip(this,'qTime',20)">Hızlı 20sn ⚡</div>
+      </div>
+    </div>
+    <button class="check-btn" onclick="startTest()">Testi Başlat 🚀</button>
+  </div>
+</div>
+
+<!-- TEST QUESTION -->
+<div id="test-screen" class="screen">
+  <div class="q-header">
+    <button class="back-btn" style="padding:6px 12px;" onclick="confirmExit()">←</button>
+    <span class="q-counter" id="q-counter">1 / 10</span>
+    <span class="q-timer" id="q-timer">30</span>
+  </div>
+  <div class="q-progress"><div class="q-progress-fill" id="q-progress"></div></div>
+  <div class="question-body" id="question-body"></div>
+</div>
+
+<!-- RESULT -->
+<div id="result-screen" class="screen">
+  <div class="result-card">
+    <div class="result-emoji" id="result-emoji">🎉</div>
+    <div class="result-title" id="result-title">Harika!</div>
+    <div class="result-sub" id="result-sub">Test tamamlandı</div>
+    <div class="result-stats">
+      <div class="stat-box green">
+        <div class="stat-num" id="res-correct">0</div>
+        <div class="stat-label">Doğru</div>
+      </div>
+      <div class="stat-box red">
+        <div class="stat-num" id="res-wrong">0</div>
+        <div class="stat-label">Yanlış</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num" id="res-pct">0%</div>
+        <div class="stat-label">Başarı</div>
+      </div>
+    </div>
+    <div id="result-kanka-msg" style="background:var(--bg);border-radius:14px;padding:14px;margin-bottom:16px;font-size:14px;font-weight:600;color:var(--text);line-height:1.6;text-align:left;"></div>
+    <div style="display:flex;gap:10px;">
+      <button class="check-btn" style="flex:1" onclick="showScreen('app-screen')">Ana Menü 🏠</button>
+      <button class="check-btn" style="flex:1;background:linear-gradient(135deg,var(--green),var(--accent2))" onclick="showScreen('feedback-screen');loadFeedback()">Geri Bildirim 📊</button>
+    </div>
+  </div>
+</div>
+
+<!-- BADGES -->
+<div id="badges-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('app-screen')">←</button>
+    <div class="screen-title">🏅 Rozetlerim</div>
+  </div>
+  <div class="master-banner" id="master-banner">
+    <h2>🏆 Usta Matematikçi!</h2>
+    <p>50 rozeti kazandın — Sen bir matematiğin ustasısın!</p>
+  </div>
+  <div class="badges-grid" id="badges-grid"></div>
+</div>
+
+<!-- EXAM PREP -->
+<div id="exam-prep-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('app-screen')">←</button>
+    <div class="screen-title">🎯 Sınava Hazırlık</div>
+  </div>
+  <div class="exam-prep-content">
+    <div class="prep-step">
+      <h3>📅 Sınava kaç gün kaldı?</h3>
+      <p>Sınav tarihine göre plan oluşturacağız</p>
+      <div class="range-wrap">
+        <input type="number" class="days-input" id="days-left" placeholder="Örn: 14" min="1" max="90" value="14">
+        <span style="font-weight:800;color:var(--text2)">gün</span>
+      </div>
+    </div>
+    <div class="prep-step">
+      <h3>🎯 Hedef puanın ne?</h3>
+      <p>Kanka sana en uygun planı hazırlasın</p>
+      <div class="target-select">
+        <div class="target-opt selected" onclick="selectTarget(this,'60-70')">60-70 Puan</div>
+        <div class="target-opt" onclick="selectTarget(this,'70-80')">70-80 Puan</div>
+        <div class="target-opt" onclick="selectTarget(this,'80-90')">80-90 Puan</div>
+        <div class="target-opt" onclick="selectTarget(this,'90-100')">90-100 Puan 🌟</div>
+      </div>
+    </div>
+    <div class="prep-step">
+      <h3>😤 Zorlandığın konular</h3>
+      <p>Birden fazla seçebilirsin</p>
+      <div class="option-chips" id="hard-topics-chips"></div>
+    </div>
+    <div class="prep-step">
+      <h3>😊 Kolay bulduğun konular</h3>
+      <div class="option-chips" id="easy-topics-chips"></div>
+    </div>
+    <div class="prep-step">
+      <h3>⏰ Günlük ne kadar çalışabilirsin?</h3>
+      <div class="option-chips" id="daily-time-chips">
+        <div class="chip" onclick="selectChip(this,'dailyTime','30')">30 dk</div>
+        <div class="chip selected" onclick="selectChip(this,'dailyTime','60')">1 saat</div>
+        <div class="chip" onclick="selectChip(this,'dailyTime','90')">1.5 saat</div>
+        <div class="chip" onclick="selectChip(this,'dailyTime','120')">2 saat</div>
+      </div>
+    </div>
+    <button class="check-btn" onclick="generateExamPlan()">Kanka Planımı Yapsın! 🤖</button>
+
+    <div id="exam-plan-result" class="plan-result" style="display:none;margin-top:16px;">
+      <div style="font-weight:800;font-size:16px;margin-bottom:12px;color:var(--primary)">🗓️ Kişisel Çalışma Planın</div>
+      <div id="plan-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- LESSON -->
+<div id="lesson-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('topics-screen')">←</button>
+    <div class="screen-title" id="lesson-title">Konu Anlatımı</div>
+  </div>
+  <div class="lesson-content" id="lesson-content">
+    <div style="text-align:center;padding:40px;color:var(--text2)">
+      <div class="spinner"></div>
+      <p style="margin-top:12px;font-weight:700">Kanka hazırlıyor...</p>
+    </div>
+  </div>
+</div>
+
+<!-- GAMES -->
+<div id="games-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('app-screen')">←</button>
+    <div class="screen-title">🎮 Matematik Oyunları</div>
+  </div>
+  <div style="padding:12px 16px;">
+    <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:12px">Konu seç:</div>
+    <div class="option-chips" id="game-topic-chips" style="margin-bottom:16px;"></div>
+  </div>
+  <div class="games-grid" id="games-grid"></div>
+</div>
+
+<!-- GAME PLAY -->
+<div id="game-play-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('games-screen')">←</button>
+    <div class="screen-title" id="game-play-title">Oyun</div>
+  </div>
+  <div class="game-score-bar">
+    <span>Skor: <span id="game-score" style="color:var(--primary);font-size:18px;">0</span></span>
+    <span>Can: <span id="game-lives">❤️❤️❤️</span></span>
+    <span>Süre: <span id="game-time" style="color:var(--secondary);">60</span></span>
+  </div>
+  <div id="game-canvas-wrapper">
+    <canvas id="game-canvas" width="340" height="440"></canvas>
+  </div>
+</div>
+
+<!-- FLASHCARD -->
+<div id="flashcard-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('topics-screen')">←</button>
+    <div class="screen-title" id="flashcard-title">Flash Kartlar</div>
+  </div>
+  <div style="display:flex;justify-content:space-between;padding:10px 20px;font-size:13px;font-weight:700;color:var(--text2)">
+    <span id="fc-counter">1 / 10</span>
+    <span id="fc-topic">Konu</span>
+  </div>
+  <div class="flashcard-wrapper">
+    <div class="flashcard" id="flashcard-front" onclick="flipCard()">
+      <div id="fc-question">Soru yükleniyor...</div>
+      <span class="fc-hint">Cevaplamak için mikrofona bas 🎤</span>
+    </div>
+    <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+    <div class="fc-result" id="fc-result">Cevabını söyle...</div>
+    <div class="fc-nav">
+      <button onclick="prevCard()">← Önceki</button>
+      <button onclick="nextCard()">Sonraki →</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK -->
+<div id="feedback-screen" class="screen">
+  <div class="screen-header">
+    <button class="back-btn" onclick="showScreen('app-screen')">←</button>
+    <div class="screen-title">📊 Geri Bildirim</div>
+  </div>
+  <div class="feedback-content" id="feedback-content"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h3 id="modal-title">Testi Bırak?</h3>
+    <p id="modal-body">İlerleme kaydedilmeyecek. Emin misin?</p>
+    <div class="modal-btns">
+      <button class="modal-btn" onclick="closeModal()">Devam Et</button>
+      <button class="modal-btn primary" onclick="exitTest()">Çık</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<script>
+const API_URL = 'https://api.anthropic.com/v1/messages';
+
+// ===== STATE =====
+const state = {
+  user: { name: '', avatar: '🦸', xp: 0, badges: [] },
+  test: {
+    topic: '', qCount: 5, qType: 'mixed', qDiff: 'easy',
+    qTime: 30, questions: [], current: 0, correct: 0, wrong: 0,
+    timer: null, timeLeft: 30
+  },
+  lesson: { topic: '' },
+  flashcard: { topic: '', cards: [], current: 0 },
+  game: { type: '', score: 0, lives: 3, timer: null },
+  feedback: {
+    totalTests: 0, totalCorrect: 0, totalWrong: 0,
+    topicStats: {}
+  },
+  examPrep: { target: '60-70', dailyTime: '60', hardTopics: [], easyTopics: [] },
+  currentTopicMode: 'test',
+  kankaInited: false
+};
+
+// ===== TOPICS DATA =====
+const TOPICS = [
+  { id:'dogal', name:'Doğal Sayılar', icon:'🔢', sub:'Üslü gösterim, asal sayılar, OBEB-OKEK', color:'#6C63FF' },
+  { id:'kesir', name:'Kesirler', icon:'½', sub:'Kesir işlemleri, ondalık, yüzde', color:'#FF6B9D' },
+  { id:'oran', name:'Oran ve Orantı', icon:'⚖️', sub:'Doğru-ters orantı, yüzde hesabı', color:'#4ECDC4' },
+  { id:'cebir', name:'Cebirsel İfadeler', icon:'🔡', sub:'Denklemler, eşitsizlikler', color:'#FFD93D' },
+  { id:'geometri', name:'Temel Geometri', icon:'📐', sub:'Açılar, üçgenler, dörtgenler', color:'#FF8B6A' },
+  { id:'alan', name:'Alan ve Çevre', icon:'📏', sub:'Dikdörtgen, daire, karmaşık şekiller', color:'#6BCB77' },
+  { id:'veri', name:'Veri Analizi', icon:'📊', sub:'Ortalama, medyan, mod, tablo, grafik', color:'#A855F7' },
+  { id:'olasilik', name:'Olasılık', icon:'🎲', sub:'Basit olasılık, deney ve olay', color:'#F59E0B' },
+  { id:'tam', name:'Tam Sayılar', icon:'➕', sub:'Negatif sayılar, sayı doğrusu', color:'#EF4444' },
+  { id:'carpan', name:'Çarpanlar ve Katlar', icon:'✖️', sub:'Asal çarpan, OBEB, OKEK', color:'#14B8A6' },
+  { id:'simetri', name:'Simetri ve Dönüşüm', icon:'🔄', sub:'Simetri ekseni, çevirme, kaydırma', color:'#8B5CF6' },
+  { id:'koordinat', name:'Koordinat Sistemi', icon:'📍', sub:'Düzlem, koordinatlar, grafik', color:'#EC4899' }
+];
+
+const AVATARS = [
+  { icon:'🦸', name:'Kahraman' }, { icon:'🧙', name:'Büyücü' },
+  { icon:'🚀', name:'Astronot' }, { icon:'🦊', name:'Tilki' },
+  { icon:'🐉', name:'Ejderha' }, { icon:'⚡', name:'Şimşek' },
+  { icon:'🌟', name:'Yıldız' }, { icon:'🦁', name:'Aslan' },
+  { icon:'🐼', name:'Panda' }, { icon:'🤖', name:'Robot' }
+];
+
+const BADGES_DATA = [
+  { id:'b1', name:'İlk Test', icon:'🏁', desc:'İlk testini tamamladın', req:1, type:'tests' },
+  { id:'b2', name:'5 Test', icon:'📝', desc:'5 test çözdün', req:5, type:'tests' },
+  { id:'b3', name:'10 Test', icon:'📚', desc:'10 test çözdün', req:10, type:'tests' },
+  { id:'b4', name:'25 Test', icon:'🎓', desc:'25 test çözdün', req:25, type:'tests' },
+  { id:'b5', name:'50 Test', icon:'🏆', desc:'50 test çözdün', req:50, type:'tests' },
+  { id:'b6', name:'Mükemmel', icon:'💯', desc:'Bir testten tam puan', req:1, type:'perfect' },
+  { id:'b7', name:'Süper Kahraman', icon:'🦸', desc:'10 mükemmel test', req:10, type:'perfect' },
+  { id:'b8', name:'100 Doğru', icon:'✅', desc:'100 doğru cevap', req:100, type:'correct' },
+  { id:'b9', name:'500 Doğru', icon:'🌟', desc:'500 doğru cevap', req:500, type:'correct' },
+  { id:'b10', name:'Hızlı Thinker', icon:'⚡', desc:'30 sn içinde 10 doğru', req:1, type:'speed' },
+  { id:'b11', name:'Konu Ustası', icon:'📖', desc:'Tüm konuları dene', req:12, type:'topics' },
+  { id:'b12', name:'Kanka Dostu', icon:'🤖', desc:'Kanka ile 10 sohbet', req:10, type:'kanka' },
+  { id:'b13', name:'Flash Star', icon:'🃏', desc:'100 flash kart tamamla', req:100, type:'flash' },
+  { id:'b14', name:'Oyuncu', icon:'🎮', desc:'5 farklı oyun oyna', req:5, type:'games' },
+  { id:'b15', name:'Geometri Pro', icon:'📐', desc:'Geometride 20 doğru', req:20, type:'geo' },
+  { id:'b16', name:'Cebir Ustası', icon:'🔡', desc:'Cebirde 20 doğru', req:20, type:'alg' },
+  { id:'b17', name:'7 Gün', icon:'📅', desc:'7 gün arka arkaya giriş', req:7, type:'streak' },
+  { id:'b18', name:'30 Gün', icon:'🗓️', desc:'30 gün arka arkaya', req:30, type:'streak' },
+  { id:'b19', name:'XP Toplayıcı', icon:'💎', desc:'1000 XP kazan', req:1000, type:'xp' },
+  { id:'b20', name:'XP Ustası', icon:'👑', desc:'5000 XP kazan', req:5000, type:'xp' },
+  { id:'b21', name:'Kesir Kahramanı', icon:'½', desc:'Kesirlerde 30 doğru', req:30, type:'kesir' },
+  { id:'b22', name:'Veri Bilimcisi', icon:'📊', desc:'Veri analizinde uzman', req:15, type:'veri' },
+  { id:'b23', name:'Olasılık Şampiyonu', icon:'🎲', desc:'Olasılıkta 15 doğru', req:15, type:'olasilik' },
+  { id:'b24', name:'Oran Ustası', icon:'⚖️', desc:'Oran orantıda 20 doğru', req:20, type:'oran' },
+  { id:'b25', name:'Koordinat Kaptan', icon:'📍', desc:'Koordinatta 15 doğru', req:15, type:'koor' },
+  { id:'b26', name:'İlk Oyun', icon:'🕹️', desc:'İlk oyunu oynadın', req:1, type:'games' },
+  { id:'b27', name:'Sınav Planı', icon:'🎯', desc:'Sınav planı oluşturdun', req:1, type:'plan' },
+  { id:'b28', name:'Tam Sayı Pro', icon:'➕', desc:'Tam sayılarda 20 doğru', req:20, type:'tam' },
+  { id:'b29', name:'Çarpan Bilen', icon:'✖️', desc:'Çarpanlarda 20 doğru', req:20, type:'carpan' },
+  { id:'b30', name:'Simetri Uzmanı', icon:'🔄', desc:'Simetride 15 doğru', req:15, type:'simetri' },
+  { id:'b31', name:'Hata Bulmacı', icon:'🔍', desc:'Yanlış cevabı inceledin', req:5, type:'solution' },
+  { id:'b32', name:'Günlük Çalışma', icon:'☀️', desc:'Her gün çalış', req:3, type:'streak' },
+  { id:'b33', name:'Hafta Sonu', icon:'🌈', desc:'Hafta sonu çalıştın', req:1, type:'weekend' },
+  { id:'b34', name:'Gece Kuşu', icon:'🦉', desc:'Gece çalıştın', req:1, type:'night' },
+  { id:'b35', name:'Sabahçı', icon:'🌅', desc:'Sabah çalıştın', req:1, type:'morning' },
+  { id:'b36', name:'Hız Rekoru', icon:'🏎️', desc:'En hızlı 10 soruyu bitir', req:1, type:'speed2' },
+  { id:'b37', name:'Mükemmel Seri', icon:'🔥', desc:'5 testi üst üste geç', req:5, type:'streak2' },
+  { id:'b38', name:'Konu Tamamlayıcı', icon:'✔️', desc:'Bir konuda 50 doğru', req:50, type:'topic_master' },
+  { id:'b39', name:'AI Asistanı', icon:'🧠', desc:'Kankaya 50 soru sor', req:50, type:'kanka2' },
+  { id:'b40', name:'Alan Hesaplayıcı', icon:'📏', desc:'Alan konusunda uzman', req:20, type:'alan' },
+  { id:'b41', name:'Öğrenci', icon:'🎒', desc:'100 soru çözdün', req:100, type:'total_q' },
+  { id:'b42', name:'Düşünür', icon:'💭', desc:'500 soru çözdün', req:500, type:'total_q' },
+  { id:'b43', name:'Matematikçi', icon:'🧮', desc:'1000 soru çözdün', req:1000, type:'total_q' },
+  { id:'b44', name:'Yardımsever', icon:'🤝', desc:'Bir arkadaşla paylaş', req:1, type:'share' },
+  { id:'b45', name:'Profil Kuran', icon:'👤', desc:'Profilini tamamladın', req:1, type:'profile' },
+  { id:'b46', name:'Test Sihirbazı', icon:'🎩', desc:'math.ai zorluğunda test', req:1, type:'mathai' },
+  { id:'b47', name:'Konu Çeşitlisi', icon:'🌈', desc:'6 farklı konuda soru', req:6, type:'variety' },
+  { id:'b48', name:'Düzenli Çalışan', icon:'📋', desc:'10 gün plan yaptın', req:10, type:'plan2' },
+  { id:'b49', name:'Geri Bildirim', icon:'📈', desc:'Geri bildirimi 5 kez gör', req:5, type:'feedback' },
+  { id:'b50', name:'Usta Matematikçi', icon:'🏅', desc:'Tüm 50 rozeti kazan!', req:49, type:'allbadges' }
+];
+
+// Game templates
+const GAMES = [
+  { id:'g1', name:'Sayı Patlatma', icon:'💥', topic:'dogal', desc:'Sayıları doğru sırala ve patlat', color:'#6C63FF' },
+  { id:'g2', name:'Kesir Yarışı', icon:'🏁', topic:'kesir', desc:'Kesirleri büyükten küçüğe sırala', color:'#FF6B9D' },
+  { id:'g3', name:'Uzay Matematik', icon:'🚀', topic:'dogal', desc:'Uzayda asal sayıları bul', color:'#4ECDC4' },
+  { id:'g4', name:'Geometri Çizici', icon:'✏️', topic:'geometri', desc:'Şekilleri tamamla', color:'#FFD93D' },
+  { id:'g5', name:'Cebir Macerası', icon:'🗺️', topic:'cebir', desc:'Denklemleri çözerek hazineye ulaş', color:'#FF8B6A' },
+  { id:'g6', name:'Veri Avcısı', icon:'🎯', topic:'veri', desc:'Ortalama, medyan bul', color:'#6BCB77' },
+  { id:'g7', name:'Olasılık Topu', icon:'🎱', topic:'olasilik', desc:'Top çekme olasılıklarını hesapla', color:'#A855F7' },
+  { id:'g8', name:'Koordinat Dedektifi', icon:'🔍', topic:'koordinat', desc:'Koordinatları bul', color:'#F59E0B' },
+  { id:'g9', name:'Çarpan Avı', icon:'🦅', topic:'carpan', desc:'Asal çarpanları avla', color:'#EF4444' },
+  { id:'g10', name:'Simetri Aynası', icon:'🪞', topic:'simetri', desc:'Simetrik şekli tamamla', color:'#14B8A6' },
+  { id:'g11', name:'Alan Hesaplayıcı', icon:'📐', topic:'alan', desc:'Şeklin alanını hesapla', color:'#8B5CF6' },
+  { id:'g12', name:'Oran Dengesi', icon:'⚖️', topic:'oran', desc:'Oranı dengele ve kazan', color:'#EC4899' },
+  { id:'g13', name:'Tam Sayı Treni', icon:'🚂', topic:'tam', desc:'Tam sayı istasyonlarını geç', color:'#0EA5E9' },
+  { id:'g14', name:'Yüzde Macerası', icon:'💰', topic:'oran', desc:'İndirim ve kâr hesapla', color:'#10B981' }
+];
+
+// ===== HELPERS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function showToast(msg, duration=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function selectChip(el, key, value) {
+  const parent = el.parentElement;
+  parent.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  state.test[key] = value;
+}
+
+function selectTarget(el, val) {
+  document.querySelectorAll('.target-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+  state.examPrep.target = val;
+}
+
+function confetti() {
+  const colors = ['#6C63FF','#FF6B9D','#FFD93D','#4ECDC4','#FF8B6A','#6BCB77'];
+  for(let i=0;i<30;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.cssText = `left:${Math.random()*100}vw;top:-10px;background:${colors[Math.floor(Math.random()*colors.length)]};transform:rotate(${Math.random()*360}deg);animation-delay:${Math.random()*0.5}s;animation-duration:${1+Math.random()}s;border-radius:${Math.random()>0.5?'50%':'2px'}`;
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(),2000);
+  }
+}
+
+function addXP(amount) {
+  state.user.xp += amount;
+  const fill = document.getElementById('xp-fill');
+  const label = document.getElementById('xp-label');
+  const pct = (state.user.xp % 100);
+  if(fill) fill.style.width = pct + '%';
+  if(label) label.textContent = `${state.user.xp % 100} / 100 XP`;
+  document.getElementById('top-xp').textContent = `XP: ${state.user.xp} | 🏅 ${state.user.badges.length} Rozet`;
+  showToast(`+${amount} XP kazandın! 🌟`);
+  checkBadges();
+}
+
+function checkBadges() {
+  const f = state.feedback;
+  BADGES_DATA.forEach(b => {
+    if(state.user.badges.includes(b.id)) return;
+    let earned = false;
+    if(b.type==='tests' && f.totalTests >= b.req) earned=true;
+    if(b.type==='correct' && f.totalCorrect >= b.req) earned=true;
+    if(b.type==='xp' && state.user.xp >= b.req) earned=true;
+    if(b.type==='profile' && b.id==='b45') earned=true;
+    if(b.type==='allbadges' && state.user.badges.length >= b.req) earned=true;
+    if(earned) {
+      state.user.badges.push(b.id);
+      showToast(`🏅 Yeni Rozet: ${b.name}!`, 3000);
+      confetti();
+    }
+  });
+}
+
+// ===== LOGIN =====
+function initLogin() {
+  const grid = document.getElementById('avatar-grid');
+  grid.innerHTML = '';
+  AVATARS.forEach((a,i) => {
+    const div = document.createElement('div');
+    div.className = 'avatar-opt' + (i===0?' selected':'');
+    div.innerHTML = `<span class="avatar-icon">${a.icon}</span><span class="avatar-name">${a.name}</span>`;
+    div.onclick = () => {
+      grid.querySelectorAll('.avatar-opt').forEach(e=>e.classList.remove('selected'));
+      div.classList.add('selected');
+      state.user.avatar = a.icon;
+    };
+    grid.appendChild(div);
+  });
+  state.user.avatar = AVATARS[0].icon;
+}
+
+function startApp() {
+  const name = document.getElementById('user-name-input').value.trim();
+  if(!name) { showToast('Lütfen adını yaz! 😊'); return; }
+  state.user.name = name;
+
+  document.getElementById('top-name').textContent = name;
+  document.getElementById('top-icon').textContent = state.user.avatar;
+  document.getElementById('hero-icon').textContent = state.user.avatar;
+  document.getElementById('hero-greeting').textContent = `Merhaba, ${name}! 👋`;
+  document.getElementById('top-xp').textContent = `XP: 0 | 🏅 0 Rozet`;
+
+  // Badge: profil oluşturuldu
+  state.user.badges.push('b45');
+  showScreen('app-screen');
+  showToast(`Hoş geldin ${name}! 🎉`);
+}
+
+// ===== TOPICS =====
+function loadTopics(mode) {
+  state.currentTopicMode = mode;
+  const titles = { test:'Test için Konu Seç 📝', lesson:'Konu Anlatımı 📖', flashcard:'Flash Kart Konusu 🃏' };
+  document.getElementById('topics-title').textContent = titles[mode] || 'Konu Seç';
+
+  const list = document.getElementById('topics-list');
+  list.innerHTML = '';
+  TOPICS.forEach(t => {
+    const stats = state.feedback.topicStats[t.id] || { correct:0, total:0 };
+    const pct = stats.total > 0 ? Math.round((stats.correct/stats.total)*100) : 0;
+    const card = document.createElement('div');
+    card.className = 'topic-card';
+    card.innerHTML = `
+      <span class="topic-icon">${t.icon}</span>
+      <div class="topic-info">
+        <div class="topic-name">${t.name}</div>
+        <div class="topic-sub">${t.sub}</div>
+        <div class="topic-progress"><div class="topic-progress-fill" style="width:${pct}%"></div></div>
+      </div>
+      <span class="topic-arrow">›</span>`;
+    card.onclick = () => handleTopicSelect(t, mode);
+    list.appendChild(card);
+  });
+}
+
+function handleTopicSelect(topic, mode) {
+  state.lesson.topic = topic.id;
+  state.test.topic = topic.id;
+  state.flashcard.topic = topic.id;
+
+  if(mode === 'test') {
+    document.getElementById('test-setup-title').textContent = `${topic.icon} ${topic.name} Testi`;
+    showScreen('test-setup-screen');
+  } else if(mode === 'lesson') {
+    document.getElementById('lesson-title').textContent = `${topic.icon} ${topic.name}`;
+    showScreen('lesson-screen');
+    startLesson(topic);
+  } else if(mode === 'flashcard') {
+    startFlashcard(topic);
+  }
+}
+
+// ===== AI CALL =====
+async function callAI(systemPrompt, userMsg, maxTokens=1000) {
+  try {
+    const res = await fetch(API_URL, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({
+        model:'claude-sonnet-4-20250514',
+        max_tokens: maxTokens,
+        system: systemPrompt,
+        messages:[{ role:'user', content: userMsg }]
+      })
+    });
+    const data = await res.json();
+    if(data.error) throw new Error(data.error.message);
+    return data.content[0].text;
+  } catch(e) {
+    return 'Bağlantı hatası. Lütfen tekrar dene.';
+  }
+}
+
+// ===== KANKA AI =====
+let chatHistory = [];
+
+function initKanka() {
+  if(state.kankaInited) return;
+  state.kankaInited = true;
+  const area = document.getElementById('chat-area');
+  const typing = document.getElementById('typing-indicator');
+  area.insertBefore(typing, area.firstChild);
+  setTimeout(()=>{
+    const welcome = `Selam ${state.user.name}! 🤖 Ben Kanka, senin matematik AI arkadaşın! Sana soru sorabilirim, konu anlatırım, test yaparım, motivasyon veririm — ne istersen! Ne yapayım?`;
+    addChatBubble('kanka', welcome);
+    typing.style.display = 'none';
+  }, 800);
+}
+
+function addChatBubble(role, text) {
+  const area = document.getElementById('chat-area');
+  const div = document.createElement('div');
+  div.className = `chat-bubble ${role}`;
+  if(role==='kanka') {
+    div.innerHTML = `<div class="bubble-name">🤖 Kanka</div>${text.replace(/\n/g,'<br>')}`;
+  } else {
+    div.textContent = text;
+  }
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const msg = input.value.trim();
+  if(!msg) return;
+  input.value = '';
+
+  addChatBubble('user', msg);
+  chatHistory.push({ role:'user', content: msg });
+
+  const typing = document.getElementById('typing-indicator');
+  typing.style.display = 'flex';
+  document.getElementById('chat-area').scrollTop = 9999;
+
+  const systemPrompt = `Sen "Kanka" adlı, Türkçe konuşan, 6. sınıf matematik öğrencilerine yardımcı olan bir yapay zeka asistanısın. 
+Kullanıcı adı: ${state.user.name}. XP: ${state.user.xp}.
+Çok samimi, motive edici, eğlenceli bir dilsin. Emoji kullanırsın. Kısa ve net cevaplar verirsin.
+Yanlış matematik bilgisi VERMEZSİN - emin olmadığında söylersin.
+6. sınıf konuları: Doğal Sayılar, Kesirler, Oran-Orantı, Cebirsel İfadeler, Geometri, Alan-Çevre, Veri Analizi, Olasılık, Tam Sayılar, Çarpanlar, Simetri, Koordinat Sistemi.
+Kullanıcı soru sorarsa kaliteli sorular sor. Test yaparsan JSON formatında ver: [{"soru":"...","cevap":"..."}]
+Matematik dışı konularda "Ben sadece matematik konusunda yardım edebilirim! 🎯" de.
+Motivasyon ver, doğru cevap için "Harika! 🌟" yanlış için "Olur böyle, birlikte bakalım 💪" gibi de.
+Şu anda öğrencinin istatistikleri: ${JSON.stringify(state.feedback)}`;
+
+  const response = await callAI(systemPrompt, chatHistory.map(m=>`${m.role}: ${m.content}`).join('\n'));
+  chatHistory.push({ role:'assistant', content: response });
+
+  typing.style.display = 'none';
+  addChatBubble('kanka', response);
+  state.feedback.totalTests = (state.feedback.totalTests || 0);
+  addXP(5);
+}
+
+function sendQuick(msg) {
+  document.getElementById('chat-input').value = msg;
+  sendMessage();
+}
+
+// ===== TEST =====
+let testQuestions = [];
+let currentQ = 0;
+let timerInterval = null;
+let timeLeft = 30;
+
+async function startTest() {
+  const topic = TOPICS.find(t => t.id === state.test.topic);
+  if(!topic) return;
+  showScreen('test-screen');
+
+  const diffLabels = { easy:'kolay (günlük hayat örnekleriyle)', medium:'orta', hard:'zor', mathai:'çok zor ve yaratıcı (math.ai özel zorluk)' };
+  const typeLabels = { mixed:'karışık (hem çoktan seçmeli hem açık uçlu)', mc:'çoktan seçmeli (A,B,C,D)', open:'açık uçlu' };
+
+  document.getElementById('question-body').innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="margin-top:12px;font-weight:700;color:var(--text2)">Kanka sorular hazırlıyor... 🤖</p></div>`;
+
+  const prompt = `6. sınıf Türkçe matematik testi oluştur.
+Konu: ${topic.name} (${topic.sub})
+Soru sayısı: ${state.test.qCount}
+Soru tipi: ${typeLabels[state.test.qType]}
+Zorluk: ${diffLabels[state.test.qDiff]}
+Özellikler: Günlük hayat örnekleri kullan. Görsele uygun (geometri/grafik sorularında şekil açıklaması ekle). Test kitabı kalitesinde sorular.
+
+SADECE JSON döndür, başka hiçbir şey yazma:
+[
+  {
+    "soru": "soru metni",
+    "tip": "mc" veya "open",
+    "secenekler": ["A) ...", "B) ...", "C) ...", "D) ..."] (sadece mc için),
+    "cevap": "doğru cevap (mc için A/B/C/D harfi, open için sayı/ifade)",
+    "aciklama": "kısa açıklama",
+    "adimlar": ["adım 1", "adım 2", "adım 3"],
+    "gorsmel": "varsa görsel açıklaması (koordinat, tablo, şekil vs)",
+    "gunluk": "günlük hayat bağlantısı"
+  }
+]`;
+
+  const resp = await callAI('Sen deneyimli bir matematik öğretmenisin. Sadece geçerli JSON döndür, markdown kullanma.', prompt, 2000);
+
+  try {
+    let json = resp.trim();
+    const s = json.indexOf('['); const e = json.lastIndexOf(']');
+    if(s>=0 && e>=0) json = json.slice(s, e+1);
+    testQuestions = JSON.parse(json);
+    currentQ = 0;
+    state.test.correct = 0;
+    state.test.wrong = 0;
+    state.feedback.totalTests = (state.feedback.totalTests||0)+1;
+    if(!state.feedback.topicStats[state.test.topic]) {
+      state.feedback.topicStats[state.test.topic] = {correct:0,total:0,wrong:0};
+    }
+    renderQuestion();
+  } catch(e) {
+    document.getElementById('question-body').innerHTML = `<div style="padding:20px;text-align:center;color:var(--text2)">Sorular yüklenemedi. Lütfen tekrar dene.<br><br><button class="check-btn" onclick="showScreen('app-screen')">Ana Menü</button></div>`;
+  }
+}
+
+function renderQuestion() {
+  if(currentQ >= testQuestions.length) { showResult(); return; }
+  const q = testQuestions[currentQ];
+  const total = testQuestions.length;
+
+  document.getElementById('q-counter').textContent = `${currentQ+1} / ${total}`;
+  document.getElementById('q-progress').style.width = `${((currentQ)/total)*100}%`;
+
+  // Timer
+  clearInterval(timerInterval);
+  if(state.test.qTime > 0) {
+    timeLeft = state.test.qTime;
+    const timerEl = document.getElementById('q-timer');
+    timerEl.textContent = timeLeft;
+    timerEl.className = 'q-timer';
+    timerInterval = setInterval(()=>{
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if(timeLeft <= 5) timerEl.className = 'q-timer warning';
+      if(timeLeft <= 0) {
+        clearInterval(timerInterval);
+        autoWrong();
+      }
+    }, 1000);
+  } else {
+    document.getElementById('q-timer').textContent = '∞';
+  }
+
+  let visual = '';
+  if(q.gorsmel) {
+    visual = `<div class="q-visual"><div style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:8px">📐 Görsel Bilgi</div><p style="font-size:14px;color:var(--text);line-height:1.6;font-weight:600">${q.gorsmel}</p></div>`;
+  }
+
+  let choicesHTML = '';
+  if(q.tip === 'open') {
+    choicesHTML = `<div class="open-input-wrapper"><input class="open-input" id="open-answer" placeholder="Cevabınızı yazın..." type="text"></div>`;
+  } else {
+    choicesHTML = '<div class="choices">';
+    const letters = ['A','B','C','D'];
+    (q.secenekler||[]).forEach((opt,i)=>{
+      choicesHTML += `<div class="choice" onclick="selectChoice(this,'${letters[i]}')" data-letter="${letters[i]}">
+        <div class="choice-letter">${letters[i]}</div>
+        <div>${opt.replace(/^[A-D]\)\s*/,'')}</div>
+      </div>`;
+    });
+    choicesHTML += '</div>';
+  }
+
+  const topic = TOPICS.find(t=>t.id===state.test.topic);
+  document.getElementById('question-body').innerHTML = `
+    <div class="q-topic-tag">${topic?.icon||'📚'} ${topic?.name||''}</div>
+    ${q.gunluk ? `<div style="background:var(--accent);border-radius:12px;padding:8px 14px;font-size:12px;font-weight:700;color:#4A3800;margin-bottom:10px">🌍 ${q.gunluk}</div>` : ''}
+    <div class="q-text">${q.soru}</div>
+    ${visual}
+    ${choicesHTML}
+    <button class="check-btn" id="check-btn" onclick="checkAnswer()">Cevapla ✓</button>
+    <div class="solution-panel" id="solution-panel"></div>
+    <button class="feedback-btn" onclick="showFeedbackModal('${q.soru.replace(/'/g,"\\'")}')">💬 Geri Bildirim</button>
+  `;
+}
+
+let selectedChoice = null;
+
+function selectChoice(el, letter) {
+  document.querySelectorAll('.choice').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedChoice = letter;
+}
+
+function autoWrong() {
+  state.test.wrong++;
+  state.feedback.totalWrong = (state.feedback.totalWrong||0)+1;
+  if(state.feedback.topicStats[state.test.topic]) {
+    state.feedback.topicStats[state.test.topic].total++;
+    state.feedback.topicStats[state.test.topic].wrong = (state.feedback.topicStats[state.test.topic].wrong||0)+1;
+  }
+  showSolution(false);
+}
+
+function checkAnswer() {
+  const q = testQuestions[currentQ];
+  clearInterval(timerInterval);
+
+  let isCorrect = false;
+  if(q.tip === 'open') {
+    const userAns = (document.getElementById('open-answer')?.value||'').trim().toLowerCase().replace(/,/g,'.');
+    const correctAns = String(q.cevap).trim().toLowerCase().replace(/,/g,'.');
+    isCorrect = userAns === correctAns || userAns.replace(/\s/g,'') === correctAns.replace(/\s/g,'');
+  } else {
+    isCorrect = selectedChoice === q.cevap?.toString().toUpperCase();
+  }
+
+  if(isCorrect) {
+    state.test.correct++;
+    state.feedback.totalCorrect = (state.feedback.totalCorrect||0)+1;
+    if(state.feedback.topicStats[state.test.topic]) {
+      state.feedback.topicStats[state.test.topic].correct++;
+      state.feedback.topicStats[state.test.topic].total++;
+    }
+    addXP(10);
+    showToast('Doğru! 🌟 +10 XP');
+  } else {
+    state.test.wrong++;
+    state.feedback.totalWrong = (state.feedback.totalWrong||0)+1;
+    if(state.feedback.topicStats[state.test.topic]) {
+      state.feedback.topicStats[state.test.topic].total++;
+      state.feedback.topicStats[state.test.topic].wrong = (state.feedback.topicStats[state.test.topic].wrong||0)+1;
+    }
+    // Mark wrong
+    if(q.tip !== 'open') {
+      document.querySelectorAll('.choice').forEach(c=>{
+        if(c.dataset.letter === q.cevap?.toString().toUpperCase()) c.classList.add('correct');
+        if(c.classList.contains('selected') && !c.classList.contains('correct')) c.classList.add('wrong');
+      });
+    }
+  }
+
+  showSolution(isCorrect, q);
+}
+
+function showSolution(isCorrect, q) {
+  const btn = document.getElementById('check-btn');
+  if(btn) {
+    btn.textContent = currentQ < testQuestions.length-1 ? 'Sonraki Soru →' : 'Sonuçları Gör 🎉';
+    btn.onclick = nextQuestion;
+  }
+
+  if(!isCorrect && q) {
+    const panel = document.getElementById('solution-panel');
+    if(panel) {
+      panel.classList.add('show');
+      let stepsHTML = '';
+      (q.adimlar||[]).forEach((s,i)=>{
+        stepsHTML += `<div class="solution-step"><div class="step-num">${i+1}</div><div class="step-text">${s}</div></div>`;
+      });
+      panel.innerHTML = `
+        <div class="solution-header">💡 Doğru Çözüm Adımları</div>
+        ${stepsHTML}
+        <div class="step-result">✅ Doğru Cevap: ${q.cevap} — ${q.aciklama||''}</div>`;
+    }
+  } else if(isCorrect) {
+    confetti();
+  }
+
+  selectedChoice = null;
+}
+
+function nextQuestion() {
+  currentQ++;
+  renderQuestion();
+}
+
+async function showResult() {
+  clearInterval(timerInterval);
+  const total = testQuestions.length;
+  const pct = Math.round((state.test.correct/total)*100);
+  const emojis = pct>=90?'🏆':pct>=70?'🌟':pct>=50?'👍':'💪';
+  const titles = pct>=90?'Muhteşem!':pct>=70?'Çok İyi!':pct>=50?'İyi Gidiyorsun!':'Devam Et!';
+
+  document.getElementById('res-correct').textContent = state.test.correct;
+  document.getElementById('res-wrong').textContent = state.test.wrong;
+  document.getElementById('res-pct').textContent = pct+'%';
+  document.getElementById('result-emoji').textContent = emojis;
+  document.getElementById('result-title').textContent = titles;
+  document.getElementById('result-sub').textContent = `${total} sorudan ${state.test.correct} doğru`;
+
+  showScreen('result-screen');
+  if(pct===100) confetti();
+
+  // Kanka değerlendirmesi
+  const topic = TOPICS.find(t=>t.id===state.test.topic);
+  const aiMsg = await callAI(
+    'Sen Kanka, 6. sınıf matematik AI asistanı. Kısa (2-3 cümle), motive edici, emoji içeren değerlendirme yaz.',
+    `${state.user.name} adlı öğrenci ${topic?.name} konusundan ${total} soruluk testte %${pct} aldı. ${state.test.correct} doğru, ${state.test.wrong} yanlış. Kısa değerlendirme ve tavsiye ver.`
+  );
+  document.getElementById('result-kanka-msg').innerHTML = `🤖 <b>Kanka diyor ki:</b><br>${aiMsg}`;
+}
+
+function confirmExit() {
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function exitTest() {
+  clearInterval(timerInterval);
+  closeModal();
+  showScreen('app-screen');
+}
+
+// ===== LESSON =====
+async function startLesson(topic) {
+  const content = document.getElementById('lesson-content');
+  content.innerHTML = `<div style="text-align:center;padding:40px"><div class="spinner"></div><p style="margin-top:12px;font-weight:700;color:var(--text2)">Kanka konuyu hazırlıyor... 📖</p></div>`;
+
+  const prompt = `6. sınıf öğrencisi için ${topic.name} konusunu kapsamlı anlat (${topic.sub}).
+JSON formatında döndür:
+{
+  "bolumler": [
+    {
+      "baslik": "bölüm başlığı",
+      "icerik": "açıklama (2-3 cümle)",
+      "ornekler": [
+        {"soru": "örnek soru", "cozum": "adım adım çözüm", "sonuc": "sonuç"}
+      ],
+      "onemliNot": "önemli kural veya uyarı"
+    }
+  ]
+}
+En az 4 bölüm olsun. Günlük hayat örnekleri kullan. Türkçe yaz.`;
+
+  const resp = await callAI('Deneyimli matematik öğretmenisin. Sadece JSON döndür.', prompt, 2000);
+
+  try {
+    let json = resp.trim();
+    const s = json.indexOf('{'); const e = json.lastIndexOf('}');
+    if(s>=0 && e>=0) json = json.slice(s, e+1);
+    const data = JSON.parse(json);
+
+    let html = '';
+    data.bolumler.forEach((b,i)=>{
+      let ornekHTML = '';
+      (b.ornekler||[]).forEach(o=>{
+        ornekHTML += `<div class="example-box"><div class="example-label">Örnek</div><p><b>${o.soru}</b></p><p style="margin-top:6px;color:var(--text2)">${o.cozum}</p><p style="margin-top:6px;font-weight:800;color:var(--green)">✅ ${o.sonuc}</p></div>`;
+      });
+      html += `<div class="lesson-bubble kanka-explain" style="animation-delay:${i*0.15}s">
+        <h4>📌 ${b.baslik}</h4>
+        <p>${b.icerik}</p>
+        ${ornekHTML}
+        ${b.onemliNot ? `<div style="background:#FFF9E6;border-radius:10px;padding:10px 14px;margin-top:10px;border-left:4px solid var(--accent)"><span style="font-size:11px;font-weight:800;color:#6B5200">⚠️ ÖNEMLİ NOT</span><p style="font-size:14px;color:var(--text);margin-top:4px;font-weight:600">${b.onemliNot}</p></div>` : ''}
+      </div>`;
+    });
+
+    html += `<div class="lesson-bubble" style="text-align:center">
+      <p style="font-weight:700;color:var(--text2);margin-bottom:12px">Konuyu anladın mı? 🤔</p>
+      <button class="understood-btn" onclick="lessonUnderstood()">✅ Anladım, Test Yapayım!</button>
+      <div style="margin-top:12px">
+        <input class="unclear-input" id="unclear-input" placeholder="Anlamadığın yer varsa yaz...">
+        <button class="check-btn" style="margin-top:8px" onclick="askUnclear()">Kanka'dan Daha Fazla Açıkla 🤖</button>
+      </div>
+    </div>`;
+
+    content.innerHTML = html;
+    addXP(15);
+  } catch(e) {
+    content.innerHTML = `<div style="padding:20px;text-align:center;color:var(--text2)">Konu yüklenemedi. Tekrar dene.<br><br><button class="check-btn" onclick="showScreen('app-screen')">Ana Menü</button></div>`;
+  }
+}
+
+function lessonUnderstood() {
+  const topic = TOPICS.find(t=>t.id===state.lesson.topic);
+  if(topic) { handleTopicSelect(topic, 'test'); }
+}
+
+async function askUnclear() {
+  const unclear = document.getElementById('unclear-input')?.value?.trim();
+  if(!unclear) return;
+  const topic = TOPICS.find(t=>t.id===state.lesson.topic);
+  const content = document.getElementById('lesson-content');
+
+  const loading = document.createElement('div');
+  loading.className = 'lesson-bubble kanka-explain';
+  loading.innerHTML = `<div class="spinner"></div>`;
+  content.appendChild(loading);
+
+  const resp = await callAI(
+    `Sen Kanka, ${topic?.name} konusunu öğrenciye anlatıyorsun. Kısa (3-4 cümle), net, örnek içeren açıklama yap. Emoji kullan.`,
+    `Öğrenci şunu anlamadı: "${unclear}" — ${topic?.name} konusunda bu konuyu çok detaylı örnek vererek anlat.`
+  );
+
+  loading.innerHTML = `<h4>🤖 Kanka Açıklıyor</h4><p>${resp}</p>`;
+  content.scrollTop = content.scrollHeight;
+}
+
+// ===== FLASH CARDS =====
+let fcCards = [];
+let fcIndex = 0;
+let recognition = null;
+let isListening = false;
+
+async function startFlashcard(topic) {
+  document.getElementById('flashcard-title').textContent = `${topic.icon} ${topic.name} Flash Kartlar`;
+  document.getElementById('fc-topic').textContent = topic.name;
+  showScreen('flashcard-screen');
+
+  const prompt = `${topic.name} (${topic.sub}) konusunda 10 flash kart oluştur. SADECE JSON döndür:
+[{"soru":"...", "cevap":"..."}]
+Sorular kısa ve net olsun. 6. sınıf düzeyi.`;
+
+  const resp = await callAI('Matematik öğretmenisin. Sadece JSON döndür.', prompt, 800);
+
+  try {
+    let json = resp.trim();
+    const s=json.indexOf('['), e=json.lastIndexOf(']');
+    if(s>=0&&e>=0) json=json.slice(s,e+1);
+    fcCards = JSON.parse(json);
+    fcIndex = 0;
+    renderFlashcard();
+  } catch(e) {
+    fcCards = [
+      {soru:`${topic.name}: Temel kavramı nedir?`, cevap:'Konu bilgisi'},
+    ];
+    renderFlashcard();
+  }
+}
+
+function renderFlashcard() {
+  if(fcCards.length===0) return;
+  const card = fcCards[fcIndex];
+  document.getElementById('fc-question').textContent = card.soru;
+  document.getElementById('fc-counter').textContent = `${fcIndex+1} / ${fcCards.length}`;
+  document.getElementById('fc-result').textContent = 'Cevabını söyle...';
+}
+
+function flipCard() {
+  const front = document.getElementById('flashcard-front');
+  front.style.transform = 'scale(0.95)';
+  setTimeout(()=>{ front.style.transform='scale(1)'; }, 200);
+}
+
+function prevCard() { if(fcIndex>0){fcIndex--;renderFlashcard();} }
+function nextCard() { if(fcIndex<fcCards.length-1){fcIndex++;renderFlashcard();} else showToast('Son kart! Tebrikler 🎉'); }
+
+function toggleMic() {
+  if(isListening) {
+    stopMic();
+  } else {
+    startMic();
+  }
+}
+
+function startMic() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SpeechRecognition) {
+    showToast('Tarayıcınız mikrofonu desteklemiyor 😢');
+    return;
+  }
+  recognition = new SpeechRecognition();
+  recognition.lang = 'tr-TR';
+  recognition.continuous = false;
+  recognition.interimResults = false;
+  recognition.onresult = (e) => {
+    const transcript = e.results[0][0].transcript;
+    evaluateAnswer(transcript);
+    stopMic();
+  };
+  recognition.onerror = () => {
+    showToast('Mikrofon hatası 🎤');
+    stopMic();
+  };
+  recognition.start();
+  isListening = true;
+  document.getElementById('mic-btn').classList.add('listening');
+  document.getElementById('fc-result').textContent = '🎤 Dinliyorum...';
+}
+
+function stopMic() {
+  if(recognition) recognition.stop();
+  isListening = false;
+  document.getElementById('mic-btn').classList.remove('listening');
+}
+
+function evaluateAnswer(spoken) {
+  const card = fcCards[fcIndex];
+  const correct = String(card.cevap).toLowerCase().replace(/\s/g,'');
+  const given = spoken.toLowerCase().replace(/\s/g,'');
+  const isOk = given.includes(correct) || correct.includes(given) || given===correct;
+  const res = document.getElementById('fc-result');
+  if(isOk) {
+    res.innerHTML = `✅ Doğru! "${spoken}" — Harika! 🌟`;
+    res.style.color='var(--green)';
+    addXP(5);
+    confetti();
+  } else {
+    res.innerHTML = `❌ Söyledin: "${spoken}"<br>Doğrusu: ${card.cevap}`;
+    res.style.color='#FF6B6B';
+  }
+}
+
+// ===== BADGES =====
+function loadBadges() {
+  const grid = document.getElementById('badges-grid');
+  grid.innerHTML = '';
+  const master = document.getElementById('master-banner');
+  if(state.user.badges.length >= 50) master.classList.add('show');
+  else master.classList.remove('show');
+
+  BADGES_DATA.forEach(b => {
+    const earned = state.user.badges.includes(b.id);
+    const item = document.createElement('div');
+    item.className = 'badge-item' + (earned?' earned':' locked');
+    item.title = b.desc;
+    item.innerHTML = `<div class="badge-icon-wrap">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-count">${earned?'✅':b.desc.substring(0,15)+'...'}</div>`;
+    grid.appendChild(item);
+  });
+}
+
+// ===== EXAM PREP =====
+function initExamPrep() {
+  const hardChips = document.getElementById('hard-topics-chips');
+  const easyChips = document.getElementById('easy-topics-chips');
+  hardChips.innerHTML = '';
+  easyChips.innerHTML = '';
+
+  TOPICS.forEach(t => {
+    const hChip = document.createElement('div');
+    hChip.className = 'chip';
+    hChip.textContent = `${t.icon} ${t.name}`;
+    hChip.onclick = function() {
+      this.classList.toggle('selected');
+      if(this.classList.contains('selected')) state.examPrep.hardTopics.push(t.id);
+      else state.examPrep.hardTopics = state.examPrep.hardTopics.filter(x=>x!==t.id);
+    };
+    hardChips.appendChild(hChip);
+
+    const eChip = document.createElement('div');
+    eChip.className = 'chip';
+    eChip.textContent = `${t.icon} ${t.name}`;
+    eChip.onclick = function() {
+      this.classList.toggle('selected');
+      if(this.classList.contains('selected')) state.examPrep.easyTopics.push(t.id);
+      else state.examPrep.easyTopics = state.examPrep.easyTopics.filter(x=>x!==t.id);
+    };
+    easyChips.appendChild(eChip);
+  });
+}
+
+async function generateExamPlan() {
+  const days = document.getElementById('days-left').value || 14;
+  const hardNames = state.examPrep.hardTopics.map(id=>TOPICS.find(t=>t.id===id)?.name||'').filter(Boolean);
+  const easyNames = state.examPrep.easyTopics.map(id=>TOPICS.find(t=>t.id===id)?.name||'').filter(Boolean);
+
+  document.getElementById('exam-plan-result').style.display = 'block';
+  document.getElementById('plan-content').innerHTML = `<div style="text-align:center;padding:20px"><div class="spinner"></div><p style="margin-top:10px;font-weight:700;color:var(--text2)">Kanka planın hazırlıyor...</p></div>`;
+
+  const prompt = `${state.user.name} adlı 6. sınıf öğrencisi için kişisel çalışma planı oluştur.
+Sınava ${days} gün kaldı. Hedef: ${state.examPrep.target} puan. Günlük ${state.examPrep.dailyTime} dakika çalışılacak.
+Zorlandığı konular: ${hardNames.join(', ')||'belirtilmedi'}
+Kolay bulduğu konular: ${easyNames.join(', ')||'belirtilmedi'}
+6. sınıf konuları: Doğal Sayılar, Kesirler, Oran-Orantı, Cebirsel İfadeler, Geometri, Alan-Çevre, Veri Analizi, Olasılık, Tam Sayılar, Çarpanlar, Simetri, Koordinat
+
+İlk ${Math.min(parseInt(days),7)} gün için detaylı plan yap. JSON döndür:
+{
+  "ozet": "genel değerlendirme",
+  "gunler": [
+    {
+      "gun": 1,
+      "tarih": "1. Gün",
+      "konular": "konu adı",
+      "aktiviteler": "ne yapılacak",
+      "sure": "kaç dakika"
+    }
+  ],
+  "tavsiyeler": ["tavsiye1", "tavsiye2", "tavsiye3"]
+}`;
+
+  const resp = await callAI('Deneyimli eğitim danışmanı ve matematikçisin. Sadece JSON döndür.', prompt, 1500);
+
+  try {
+    let json = resp.trim();
+    const s=json.indexOf('{'), e=json.lastIndexOf('}');
+    if(s>=0&&e>=0) json=json.slice(s,e+1);
+    const plan = JSON.parse(json);
+
+    let html = `<div style="font-size:14px;color:var(--text);font-weight:600;margin-bottom:12px;line-height:1.6">🤖 ${plan.ozet}</div>`;
+    plan.gunler.forEach(g=>{
+      html += `<div class="plan-day">
+        <div class="plan-day-num">📅 ${g.tarih}</div>
+        <div class="plan-day-content"><b>${g.konular}</b><br>${g.aktiviteler} (${g.sure})</div>
+      </div>`;
+    });
+    if(plan.tavsiyeler) {
+      html += `<div style="margin-top:14px"><div style="font-weight:800;font-size:14px;margin-bottom:8px;color:var(--primary)">💡 Kanka'nın Tavsiyeleri</div>`;
+      plan.tavsiyeler.forEach(t=>{
+        html += `<div style="display:flex;gap:8px;margin-bottom:6px;font-size:13px;font-weight:600;color:var(--text)"><span>•</span><span>${t}</span></div>`;
+      });
+      html += '</div>';
+    }
+
+    document.getElementById('plan-content').innerHTML = html;
+    state.user.badges.push('b27');
+    addXP(20);
+  } catch(e) {
+    document.getElementById('plan-content').innerHTML = `<p style="color:var(--text2);font-weight:600">Plan oluşturulamadı. Tekrar dene.</p>`;
+  }
+}
+
+// ===== GAMES =====
+function loadGames() {
+  const topicChips = document.getElementById('game-topic-chips');
+  topicChips.innerHTML = '';
+  let allChip = document.createElement('div');
+  allChip.className = 'chip selected';
+  allChip.textContent = 'Tümü';
+  allChip.onclick = function() {
+    topicChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+    this.classList.add('selected');
+    renderGameCards('all');
+  };
+  topicChips.appendChild(allChip);
+
+  TOPICS.slice(0,6).forEach(t=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = `${t.icon} ${t.name}`;
+    chip.onclick = function() {
+      topicChips.querySelectorAll('.chip').forEach(c=>c.classList.remove('selected'));
+      this.classList.add('selected');
+      renderGameCards(t.id);
+    };
+    topicChips.appendChild(chip);
+  });
+
+  renderGameCards('all');
+}
+
+function renderGameCards(filterTopic) {
+  const grid = document.getElementById('games-grid');
+  grid.innerHTML = '';
+  const filtered = filterTopic==='all' ? GAMES : GAMES.filter(g=>g.topic===filterTopic);
+
+  filtered.forEach(g=>{
+    const card = document.createElement('div');
+    card.className = 'game-card';
+    card.style.borderColor = g.color+'30';
+    card.innerHTML = `<div class="game-icon">${g.icon}</div><div class="game-name">${g.name}</div><div class="game-topic">${g.desc}</div>`;
+    card.onclick = () => startGame(g);
+    grid.appendChild(card);
+  });
+}
+
+// ===== GAME ENGINE =====
+let gameState = {};
+let gameInterval = null;
+let gameAnimFrame = null;
+
+function startGame(game) {
+  document.getElementById('game-play-title').textContent = `${game.icon} ${game.name}`;
+  showScreen('game-play-screen');
+
+  gameState = {
+    score: 0, lives: 3, time: 60,
+    type: game.id, topic: game.topic,
+    objects: [], question: null, userInput: null
+  };
+
+  document.getElementById('game-score').textContent = '0';
+  document.getElementById('game-lives').textContent = '❤️❤️❤️';
+  document.getElementById('game-time').textContent = '60';
+
+  addXP(5);
+  state.user.badges.push('b26');
+
+  // Start appropriate game
+  if(game.id === 'g1') startNumberBlastGame();
+  else if(game.id === 'g3') startSpaceGame();
+  else if(game.id === 'g8') startCoordGame();
+  else startMathQuizGame(game);
+}
+
+function startMathQuizGame(game) {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const questions = generateGameQuestions(game.topic);
+  let qi = 0;
+  let answered = false;
+  let feedback = '';
+  let feedbackColor = '';
+  let timeLeft = 60;
+
+  clearInterval(gameInterval);
+  gameInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('game-time').textContent = timeLeft;
+    if(timeLeft<=0) endGame();
+  },1000);
+
+  function draw() {
+    ctx.clearRect(0,0,340,440);
+    // Background
+    ctx.fillStyle = '#F8F7FF';
+    ctx.roundRect(0,0,340,440,20);
+    ctx.fill();
+
+    if(qi >= questions.length){
+      ctx.fillStyle = '#6C63FF';
+      ctx.font = 'bold 28px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('🎉 Tebrikler!', 170, 200);
+      ctx.font = '18px Nunito, sans-serif';
+      ctx.fillStyle = '#6B6B9B';
+      ctx.fillText(`Skor: ${gameState.score}`, 170, 240);
+      return;
+    }
+
+    const q = questions[qi];
+    // Question box
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(108,99,255,0.1)';
+    ctx.shadowBlur = 20;
+    ctx.roundRect(20,20,300,100,16);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+
+    ctx.fillStyle = '#6C63FF';
+    ctx.font = 'bold 14px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(`Soru ${qi+1}/${questions.length}`, 170, 45);
+
+    ctx.fillStyle = '#2D2D4E';
+    ctx.font = 'bold 16px Nunito, sans-serif';
+    wrapText(ctx, q.soru, 170, 70, 270, 22);
+
+    // Options
+    const opts = q.secenekler || [];
+    const letters = ['A','B','C','D'];
+    opts.forEach((opt,i)=>{
+      const row = Math.floor(i/2);
+      const col = i%2;
+      const x = 20 + col*160;
+      const y = 150 + row*70;
+      const chosen = gameState.userInput === letters[i];
+      ctx.fillStyle = chosen ? '#6C63FF' : '#EEECFF';
+      ctx.roundRect(x,y,145,54,12);
+      ctx.fill();
+      ctx.fillStyle = chosen ? '#fff' : '#6C63FF';
+      ctx.font = 'bold 12px Nunito, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(letters[i]+') '+opt.replace(/^[A-D]\)\s*/,''), x+10, y+31);
+    });
+
+    // Canvas click to answer
+    if(feedback){
+      ctx.fillStyle = feedbackColor;
+      ctx.font = 'bold 18px Nunito, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(feedback, 170, 330);
+    }
+
+    // Score
+    ctx.fillStyle = '#6C63FF';
+    ctx.font = 'bold 16px Nunito, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Skor: '+gameState.score, 170, 410);
+  }
+
+  canvas.onclick = function(e) {
+    if(answered) { answered=false; qi++; gameState.userInput=null; feedback=''; gameAnimFrame=requestAnimationFrame(draw); return; }
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left)*(340/rect.width);
+    const my = (e.clientY - rect.top)*(440/rect.height);
+    const opts = questions[qi]?.secenekler || [];
+    const letters = ['A','B','C','D'];
+    opts.forEach((_,i)=>{
+      const row = Math.floor(i/2), col = i%2;
+      const x=20+col*160, y=150+row*70;
+      if(mx>=x&&mx<=x+145&&my>=y&&my<=y+54){
+        gameState.userInput = letters[i];
+        const correct = questions[qi].cevap === letters[i];
+        if(correct){ gameState.score+=100; document.getElementById('game-score').textContent=gameState.score; feedback='✅ Doğru! +100'; feedbackColor='#6BCB77'; }
+        else { gameState.lives--; feedback='❌ Yanlış!'; feedbackColor='#FF6B6B'; updateLives(); }
+        answered=true;
+        draw();
+        setTimeout(()=>{ answered=false; qi++; gameState.userInput=null; feedback=''; draw(); if(qi>=questions.length||gameState.lives<=0) endGame(); },1200);
+      }
+    });
+  };
+
+  draw();
+}
+
+function generateGameQuestions(topic) {
+  const topicData = TOPICS.find(t=>t.id===topic);
+  const qs = [];
+  const templates = {
+    dogal: [
+      {soru:'24\'ün asal çarpanları nedir?', secenekler:['A) 2×12','B) 2³×3','C) 4×6','D) 8×3'], cevap:'B'},
+      {soru:'OBEB(12,18) = ?', secenekler:['A) 6','B) 36','C) 4','D) 12'], cevap:'A'},
+      {soru:'3⁴ = ?', secenekler:['A) 12','B) 64','C) 81','D) 27'], cevap:'C'},
+    ],
+    kesir: [
+      {soru:'1/2 + 1/3 = ?', secenekler:['A) 2/5','B) 5/6','C) 1/6','D) 2/6'], cevap:'B'},
+      {soru:'3/4 × 2/3 = ?', secenekler:['A) 5/7','B) 6/12','C) 1/2','D) 2/4'], cevap:'C'},
+      {soru:'0.75 = ?/4', secenekler:['A) 2','B) 4','C) 3','D) 1'], cevap:'C'},
+    ],
+    geometri: [
+      {soru:'Bir üçgenin iç açıları toplamı kaçtır?', secenekler:['A) 90°','B) 180°','C) 270°','D) 360°'], cevap:'B'},
+      {soru:'Kare kaç simetri eksenine sahiptir?', secenekler:['A) 2','B) 3','C) 4','D) 6'], cevap:'C'},
+    ],
+    oran: [
+      {soru:'100 TL %20 indirim yapıldıktan sonra kaç TL?', secenekler:['A) 80 TL','B) 120 TL','C) 20 TL','D) 70 TL'], cevap:'A'},
+      {soru:'2:3 = 10:?', secenekler:['A) 12','B) 15','C) 18','D) 9'], cevap:'B'},
+    ],
+    cebir: [
+      {soru:'2x + 5 = 13 ise x = ?', secenekler:['A) 9','B) 3','C) 4','D) 6'], cevap:'C'},
+      {soru:'3x - 6 = 9 ise x = ?', secenekler:['A) 3','B) 5','C) 1','D) 4'], cevap:'B'},
+    ],
+    alan: [
+      {soru:'Kenarı 6 cm olan karenin alanı?', secenekler:['A) 12 cm²','B) 24 cm²','C) 36 cm²','D) 18 cm²'], cevap:'C'},
+      {soru:'10×5 cm boyutlu dikdörtgenin alanı?', secenekler:['A) 15 cm²','B) 30 cm²','C) 50 cm²','D) 100 cm²'], cevap:'C'},
+    ],
+  };
+  const base = templates[topic] || templates['dogal'];
+  return base;
+}
+
+function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+  const words = text.split(' ');
+  let line = '';
+  let cy = y;
+  for(let n=0;n<words.length;n++){
+    const testLine = line + words[n] + ' ';
+    const metrics = ctx.measureText(testLine);
+    if(metrics.width > maxWidth && n > 0){
+      ctx.fillText(line, x, cy);
+      line = words[n] + ' ';
+      cy += lineHeight;
+    } else {
+      line = testLine;
+    }
+  }
+  ctx.fillText(line, x, cy);
+}
+
+function updateLives() {
+  const hearts = '❤️'.repeat(Math.max(0,gameState.lives));
+  document.getElementById('game-lives').textContent = hearts || '💀';
+}
+
+function startNumberBlastGame() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const nums = [];
+  let score = 0;
+  let targetNum = Math.floor(Math.random()*20)+2;
+  let timeLeft = 60;
+
+  function spawnNum() {
+    nums.push({
+      x: Math.random()*300+20, y: -30,
+      val: Math.floor(Math.random()*30)+1,
+      speed: 0.8+Math.random()*0.8,
+      color: `hsl(${Math.random()*360},70%,60%)`,
+      r: 28
+    });
+  }
+
+  let spawnTimer = 0;
+  clearInterval(gameInterval);
+  gameInterval = setInterval(()=>{
+    timeLeft--;
+    document.getElementById('game-time').textContent=timeLeft;
+    if(timeLeft<=0) endGame();
+  },1000);
+
+  canvas.onclick = function(e){
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(340/rect.width);
+    const my=(e.clientY-rect.top)*(440/rect.height);
+    for(let i=nums.length-1;i>=0;i--){
+      const n=nums[i];
+      if(Math.hypot(mx-n.x,my-n.y)<n.r){
+        if(n.val===targetNum){ score+=50; addXP(2); showToast('Doğru! +50 🌟'); nums.splice(i,1); targetNum=Math.floor(Math.random()*20)+2; }
+        else { gameState.lives--; updateLives(); nums.splice(i,1); }
+        gameState.score=score;
+        document.getElementById('game-score').textContent=score;
+        break;
+      }
+    }
+  };
+
+  function loop(){
+    ctx.clearRect(0,0,340,440);
+    ctx.fillStyle='#F8F7FF';
+    ctx.fillRect(0,0,340,440);
+
+    spawnTimer++;
+    if(spawnTimer%80===0) spawnNum();
+
+    ctx.fillStyle='#6C63FF';
+    ctx.font='bold 20px Nunito,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText(`Hedef Sayı: ${targetNum}`,170,35);
+    ctx.font='14px Nunito,sans-serif';
+    ctx.fillStyle='#6B6B9B';
+    ctx.fillText('Hedef sayıya tıkla!',170,58);
+
+    nums.forEach((n,i)=>{
+      n.y+=n.speed;
+      ctx.fillStyle=n.color;
+      ctx.beginPath();
+      ctx.arc(n.x,n.y,n.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.font='bold 16px Nunito,sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(n.val,n.x,n.y+6);
+      if(n.y>440){ nums.splice(i,1); gameState.lives--; updateLives(); }
+    });
+
+    if(gameState.lives>0) gameAnimFrame=requestAnimationFrame(loop);
+    else endGame();
+  }
+  loop();
+}
+
+function startSpaceGame() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const primes = [2,3,5,7,11,13,17,19,23,29,31,37];
+  const stars = Array.from({length:40},()=>({x:Math.random()*340,y:Math.random()*440,r:Math.random()*2+0.5}));
+  let ship = {x:170,y:380,w:30,h:40};
+  let asteroids = [];
+  let score = 0;
+  let timeLeft = 60;
+
+  function spawnAsteroid(){
+    const val=Math.floor(Math.random()*40)+2;
+    const isPrime=primes.includes(val);
+    asteroids.push({x:Math.random()*300+20,y:-30,val,isPrime,speed:0.6+Math.random()*0.6,r:28,hit:false});
+  }
+
+  let spawnT=0;
+  clearInterval(gameInterval);
+  gameInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('game-time').textContent=timeLeft;
+    if(timeLeft<=0) endGame();
+  },1000);
+
+  canvas.onclick=function(e){
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(340/rect.width);
+    const my=(e.clientY-rect.top)*(440/rect.height);
+    for(let i=asteroids.length-1;i>=0;i--){
+      const a=asteroids[i];
+      if(Math.hypot(mx-a.x,my-a.y)<a.r&&!a.hit){
+        a.hit=true;
+        if(a.isPrime){ score+=100; addXP(3); showToast('Asal sayı! +100 🚀'); }
+        else { gameState.lives--; updateLives(); showToast('Asal değil! ❌'); }
+        gameState.score=score;
+        document.getElementById('game-score').textContent=score;
+        setTimeout(()=>asteroids.splice(i,1),300);
+        break;
+      }
+    }
+  };
+
+  function loop(){
+    ctx.clearRect(0,0,340,440);
+    ctx.fillStyle='#0D0D2B';
+    ctx.fillRect(0,0,340,440);
+
+    // Stars
+    stars.forEach(s=>{
+      ctx.fillStyle='rgba(255,255,255,0.6)';
+      ctx.beginPath();
+      ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+      ctx.fill();
+    });
+
+    // Instruction
+    ctx.fillStyle='#A8A4FF';
+    ctx.font='bold 14px Nunito,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('Asal sayılara tıkla!',170,25);
+
+    // Asteroids
+    spawnT++;
+    if(spawnT%90===0) spawnAsteroid();
+    asteroids.forEach((a,i)=>{
+      a.y+=a.speed;
+      ctx.fillStyle=a.hit?(a.isPrime?'#6BCB77':'#FF6B6B'):(a.isPrime?'#4ECDC4':'#888');
+      ctx.beginPath();
+      ctx.arc(a.x,a.y,a.r,0,Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle='#fff';
+      ctx.font='bold 15px Nunito,sans-serif';
+      ctx.textAlign='center';
+      ctx.fillText(a.val,a.x,a.y+6);
+      if(a.y>440) asteroids.splice(i,1);
+    });
+
+    // Ship
+    ctx.fillStyle='#6C63FF';
+    ctx.beginPath();
+    ctx.moveTo(ship.x,ship.y-ship.h/2);
+    ctx.lineTo(ship.x-ship.w/2,ship.y+ship.h/2);
+    ctx.lineTo(ship.x+ship.w/2,ship.y+ship.h/2);
+    ctx.closePath();
+    ctx.fill();
+
+    if(gameState.lives>0) gameAnimFrame=requestAnimationFrame(loop);
+    else endGame();
+  }
+  loop();
+}
+
+function startCoordGame() {
+  const canvas = document.getElementById('game-canvas');
+  const ctx = canvas.getContext('2d');
+  const ox=170, oy=220, scale=25;
+  let score=0, timeLeft=60;
+  let target={x:Math.round((Math.random()*6-3)),y:Math.round((Math.random()*6-3))};
+  let result='';
+
+  clearInterval(gameInterval);
+  gameInterval=setInterval(()=>{
+    timeLeft--;
+    document.getElementById('game-time').textContent=timeLeft;
+    if(timeLeft<=0) endGame();
+  },1000);
+
+  canvas.onclick=function(e){
+    const rect=canvas.getBoundingClientRect();
+    const mx=(e.clientX-rect.left)*(340/rect.width);
+    const my=(e.clientY-rect.top)*(440/rect.height);
+    const cx=Math.round((mx-ox)/scale);
+    const cy=-Math.round((my-oy)/scale);
+    if(cx===target.x&&cy===target.y){
+      score+=100; result='✅ Doğru!'; addXP(3);
+      gameState.score=score;
+      document.getElementById('game-score').textContent=score;
+      setTimeout(()=>{ target={x:Math.round((Math.random()*6-3)),y:Math.round((Math.random()*6-3))}; result=''; },800);
+    } else {
+      result=`❌ (${cx},${cy}) değil, (${target.x},${target.y})`;
+      gameState.lives--; updateLives();
+    }
+  };
+
+  function draw(){
+    ctx.clearRect(0,0,340,440);
+    ctx.fillStyle='#F8F7FF';
+    ctx.fillRect(0,0,340,440);
+
+    // Grid
+    ctx.strokeStyle='#E0DBFF';
+    ctx.lineWidth=1;
+    for(let i=-6;i<=6;i++){
+      ctx.beginPath();ctx.moveTo(ox+i*scale,oy-6*scale);ctx.lineTo(ox+i*scale,oy+6*scale);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ox-6*scale,oy+i*scale);ctx.lineTo(ox+6*scale,oy+i*scale);ctx.stroke();
+    }
+
+    // Axes
+    ctx.strokeStyle='#6C63FF';ctx.lineWidth=2;
+    ctx.beginPath();ctx.moveTo(ox-6*scale,oy);ctx.lineTo(ox+6*scale,oy);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(ox,oy-6*scale);ctx.lineTo(ox,oy+6*scale);ctx.stroke();
+
+    // Numbers
+    ctx.fillStyle='#6B6B9B';ctx.font='11px Nunito,sans-serif';ctx.textAlign='center';
+    for(let i=-6;i<=6;i++){
+      if(i!==0){
+        ctx.fillText(i,ox+i*scale,oy+16);
+        ctx.fillText(-i,ox-8,oy+i*scale+4);
+      }
+    }
+
+    // Target
+    const tx=ox+target.x*scale;
+    const ty=oy-target.y*scale;
+    ctx.fillStyle='#FF6B9D';
+    ctx.beginPath();ctx.arc(tx,ty,10,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#fff';
+    ctx.font='bold 12px Nunito,sans-serif';
+    ctx.textAlign='center';
+    ctx.fillText('❓',tx,ty+5);
+
+    // Instruction
+    ctx.fillStyle='#6C63FF';ctx.font='bold 15px Nunito,sans-serif';ctx.textAlign='center';
+    ctx.fillText(`Nokta: (${target.x}, ${target.y}) nerede?`,170,380);
+
+    if(result){
+      ctx.fillStyle=result.includes('✅')?'#6BCB77':'#FF6B6B';
+      ctx.font='bold 14px Nunito,sans-serif';
+      ctx.fillText(result,170,410);
+    }
+
+    if(gameState.lives>0) gameAnimFrame=requestAnimationFrame(draw);
+    else endGame();
+  }
+  draw();
+}
+
+function endGame() {
+  clearInterval(gameInterval);
+  cancelAnimationFrame(gameAnimFrame);
+  const canvas=document.getElementById('game-canvas');
+  const ctx=canvas.getContext('2d');
+  ctx.clearRect(0,0,340,440);
+  ctx.fillStyle='#F8F7FF';
+  ctx.fillRect(0,0,340,440);
+  ctx.fillStyle='#6C63FF';
+  ctx.font='bold 32px Nunito,sans-serif';
+  ctx.textAlign='center';
+  ctx.fillText('Oyun Bitti! 🎮',170,180);
+  ctx.fillStyle='#FF6B9D';
+  ctx.font='bold 20px Nunito,sans-serif';
+  ctx.fillText(`Skor: ${gameState.score}`,170,230);
+  ctx.fillStyle='#6B6B9B';
+  ctx.font='14px Nunito,sans-serif';
+  ctx.fillText('Tekrar oynamak için',170,280);
+  ctx.fillText('← tuşuna bas',170,305);
+  if(gameState.score>0) confetti();
+}
+
+// ===== FEEDBACK =====
+function loadFeedback() {
+  const content = document.getElementById('feedback-content');
+  const f = state.feedback;
+  const ts = f.topicStats || {};
+  const total = (f.totalCorrect||0) + (f.totalWrong||0);
+  const pct = total > 0 ? Math.round(((f.totalCorrect||0)/total)*100) : 0;
+
+  // Find strong/weak topics
+  const topicArr = Object.entries(ts).map(([id,v])=>({id,name:TOPICS.find(t=>t.id===id)?.name||id,...v,pct:v.total>0?Math.round(v.correct/v.total*100):0}));
+  const strong = topicArr.filter(t=>t.pct>=70).sort((a,b)=>b.pct-a.pct).slice(0,3);
+  const weak = topicArr.filter(t=>t.pct<50&&t.total>0).sort((a,b)=>a.pct-b.pct).slice(0,3);
+  const study = topicArr.filter(t=>t.pct>=50&&t.pct<70).slice(0,3);
+
+  let html = `
+    <div class="fb-section">
+      <h3>📊 Genel İstatistikler</h3>
+      <div class="stats-bar-wrap">
+        <div class="stats-bar-label"><span>Başarı Oranı</span><span>${pct}%</span></div>
+        <div class="stats-bar"><div class="stats-bar-fill" style="width:${pct}%;background:linear-gradient(90deg,#6C63FF,#A855F7)"></div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px">
+        <div class="stat-box"><div class="stat-num" style="font-size:22px">${f.totalTests||0}</div><div class="stat-label">Test</div></div>
+        <div class="stat-box green"><div class="stat-num" style="font-size:22px">${f.totalCorrect||0}</div><div class="stat-label">Doğru</div></div>
+        <div class="stat-box red"><div class="stat-num" style="font-size:22px">${f.totalWrong||0}</div><div class="stat-label">Yanlış</div></div>
+      </div>
+    </div>
+
+    ${strong.length>0 ? `
+    <div class="fb-section">
+      <h3>💪 Güçlü Konularım</h3>
+      <div class="fb-topic-list">
+        ${strong.map(t=>`<div class="fb-topic-item"><div class="fb-dot good"></div><span>${t.name}</span><span style="margin-left:auto;font-weight:800;color:var(--green)">${t.pct}%</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${weak.length>0 ? `
+    <div class="fb-section">
+      <h3>🎯 Çalışman Gereken Konular</h3>
+      <div class="fb-topic-list">
+        ${weak.map(t=>`<div class="fb-topic-item"><div class="fb-dot hard"></div><span>${t.name}</span><span style="margin-left:auto;font-weight:800;color:#FF8B6A">${t.pct}%</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    ${study.length>0 ? `
+    <div class="fb-section">
+      <h3>📈 Geliştirebileceğin Konular</h3>
+      <div class="fb-topic-list">
+        ${study.map(t=>`<div class="fb-topic-item"><div class="fb-dot study"></div><span>${t.name}</span><span style="margin-left:auto;font-weight:800;color:var(--accent)">${t.pct}%</span></div>`).join('')}
+      </div>
+    </div>` : ''}
+
+    <div class="fb-section">
+      <h3>🏅 Rozet Durumu</h3>
+      <div style="text-align:center;padding:10px">
+        <div style="font-size:42px;font-weight:900;color:var(--primary)">${state.user.badges.length}</div>
+        <div style="font-size:13px;color:var(--text2);font-weight:700">/ 50 Rozet Kazanıldı</div>
+        <div class="stats-bar" style="margin-top:10px"><div class="stats-bar-fill" style="width:${Math.min(100,(state.user.badges.length/50)*100)}%;background:linear-gradient(90deg,var(--accent),#FFB347)"></div></div>
+      </div>
+    </div>
+
+    <div class="fb-section">
+      <h3>💡 Öneriler</h3>
+      <div style="font-size:13px;color:var(--text);font-weight:600;line-height:1.8">
+        ${weak.length>0 ? `• <b>${weak[0]?.name}</b> konusuna daha fazla vakit ayır 📚<br>` : ''}
+        ${strong.length>0 ? `• <b>${strong[0]?.name}</b> konusunda mükemmelsin, devam et! 🌟<br>` : ''}
+        • Kanka'dan konu anlatımı iste 🤖<br>
+        • Her gün en az 1 test çöz ⚡<br>
+        • Flash kartlarla pratik yap 🃏
+      </div>
+    </div>
+
+    ${total===0 ? `<div style="text-align:center;padding:30px;color:var(--text2)">
+      <div style="font-size:60px">📊</div>
+      <p style="font-weight:700;margin-top:12px">Henüz test çözmedin. Hemen başla!</p>
+      <button class="check-btn" style="margin-top:16px" onclick="showScreen('topics-screen');loadTopics('test')">Test Çöz 📝</button>
+    </div>` : ''}
+  `;
+
+  content.innerHTML = html;
+}
+
+function showFeedbackModal(question) {
+  document.getElementById('modal-title').textContent = '💬 Geri Bildirim';
+  document.getElementById('modal-body').textContent = `"${question.substring(0,60)}..." sorusu hakkında geri bildirim kaydedildi. Bu veriler gelişimini takip etmek için kullanılır.`;
+  document.getElementById('modal-overlay').classList.add('show');
+  document.querySelector('.modal-btns').innerHTML = '<button class="modal-btn primary" onclick="closeModal()">Tamam</button>';
+}
+
+// ===== INIT =====
+window.onload = function() {
+  initLogin();
+
+  // Auto-resize chat input
+  const chatInput = document.getElementById('chat-input');
+  if(chatInput) {
+    chatInput.addEventListener('input', function(){
+      this.style.height='auto';
+      this.style.height=Math.min(this.scrollHeight,120)+'px';
+    });
+    chatInput.addEventListener('keydown', function(e){
+      if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}
+    });
+  }
+};
+
+// Canvas rounded rect polyfill
+if(!CanvasRenderingContext2D.prototype.roundRect){
+  CanvasRenderingContext2D.prototype.roundRect=function(x,y,w,h,r){
+    this.beginPath();
+    this.moveTo(x+r,y);
+    this.lineTo(x+w-r,y);
+    this.quadraticCurveTo(x+w,y,x+w,y+r);
+    this.lineTo(x+w,y+h-r);
+    this.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+    this.lineTo(x+r,y+h);
+    this.quadraticCurveTo(x,y+h,x,y+h-r);
+    this.lineTo(x,y+r);
+    this.quadraticCurveTo(x,y,x+r,y);
+    this.closePath();
+  };
+}
+</script>
+</body>
+</html>
